@@ -8,7 +8,7 @@ package com.mycompany.sistempengelolaanpersediaanfarmasi;
  *
  * @author Talitha Reva Nabila
  */
-public class Kosmetik extends ProdukFarmasi {
+public class Kosmetik extends ProdukFarmasi implements RegulasiKetat {
     private String jenisKulit;
     private String areaPenggunaan;
     
@@ -28,5 +28,15 @@ public class Kosmetik extends ProdukFarmasi {
     @Override
     public void caraSimpan() {
         System.out.println("SOP Simpan Kosmetik: Simpan di suhu ruang, pastikan tertutup rapat, dan hindari paparan sinar matahari langsung.");
+    }
+    
+    @Override
+    public void prosedurAuditFisik() {
+        System.out.println("SOP Audit Kosmetik: Periksa kebocoran pada tube/botol dan pastikan tidak ada perubahan bau kimia.");
+    }
+    
+    @Override
+    public void buatLaporanBPOM() {
+        System.out.println("[Regulasi] Pastikan nomor notifikasi (NA) terdaftar aktif dan tidak ada peringatan penarikan publik dari BPOM.");
     }
 }

@@ -8,7 +8,7 @@ package com.mycompany.sistempengelolaanpersediaanfarmasi;
  *
  * @author Talitha Reva Nabila
  */
-public class Obat extends ProdukFarmasi {
+public class Obat extends ProdukFarmasi implements DapatDiretur, RegulasiKetat {
     private String dosis;
     private String jenis;
     
@@ -29,5 +29,20 @@ public class Obat extends ProdukFarmasi {
     @Override
     public void caraSimpan() {
         System.out.println("SOP Simpan Obat: Simpan di tempat yang sejuk dan hindari sinar matahari langsung agar zat aktif tidak rusak.");
+    }
+    
+    @Override
+    public void prosedurAuditFisik() {
+        System.out.println("SOP Audit Obat: Cek keutuhan botol, pastikan tidak ada perubahan warna pada tablet/sirup, dan cocokkan batch number.");
+    }
+    
+    @Override
+    public void prosedurReturSupplier() {
+        System.out.println("[Retur] Kumpulkan obat rusak/expired, pisahkan di lemari karantina, lalu hubungi Pedagang Besar Farmasi.");
+    }
+    
+    @Override
+    public void buatLaporanBPOM() {
+        System.out.println("[Regulasi] Catat kartu stok masuk-keluar untuk pelaporan e-NAPZA/SIPO BPOM bulanan.");
     }
 }

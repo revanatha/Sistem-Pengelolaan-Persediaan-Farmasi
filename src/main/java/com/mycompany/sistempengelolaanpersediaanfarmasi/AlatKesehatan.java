@@ -9,7 +9,7 @@ package com.mycompany.sistempengelolaanpersediaanfarmasi;
  * @author Talitha Reva Nabila
  */
 
-public class AlatKesehatan extends ProdukFarmasi {
+public class AlatKesehatan extends ProdukFarmasi implements DapatDiretur {
     private String kategoriAlat;
     
     public AlatKesehatan (String idProduk, String namaProduk, double harga, 
@@ -28,5 +28,15 @@ public class AlatKesehatan extends ProdukFarmasi {
     @Override
     public void caraSimpan() {
         System.out.println("SOP Simpan Alkes: Simpan di tempat yang kering dan higienis.");
+    }
+    
+    @Override
+    public void prosedurAuditFisik() {
+        System.out.println("SOP Audit Alkes: Pastikan segel kemasan steril tidak robek dan tidak ada bagian logam yang berkarat.");
+    }
+    
+    @Override
+    public void prosedurReturSupplier() {
+        System.out.println("[Retur] Kembalikan alat kesesehatan yang cacat produksi atau segel rusak beserta garansinya ke distributor utama.");
     }
 }

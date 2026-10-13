@@ -154,6 +154,17 @@ public class SistemPengelolaanPersediaanFarmasi {
                             System.out.print((i + 1) + ". ");
                             daftarProduk[i].tampilkanInfo();
                             simulasiSimpan(daftarProduk[i]);
+                            
+                            daftarProduk[i].prosedurAuditFisik();
+                            if (daftarProduk[i] instanceof DapatDiretur) {
+                                DapatDiretur barangRetur = (DapatDiretur) daftarProduk[i];
+                                barangRetur.prosedurReturSupplier();
+                            }
+                            if (daftarProduk[i] instanceof RegulasiKetat) {
+                                RegulasiKetat barangRegulasi = (RegulasiKetat) daftarProduk[i];
+                                barangRegulasi.buatLaporanBPOM();
+                            }
+                            
                             System.out.println();
                         }
                             

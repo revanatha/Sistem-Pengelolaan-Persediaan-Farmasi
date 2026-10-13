@@ -8,7 +8,7 @@ package com.mycompany.sistempengelolaanpersediaanfarmasi;
  *
  * @author Talitha Reva Nabila
  */
-public class ProdukFarmasi {
+public abstract class ProdukFarmasi {
     private String idProduk;
     private String namaProduk;
     private double harga;
@@ -83,4 +83,6 @@ public class ProdukFarmasi {
     public void caraSimpan() {
         System.out.println("SOP penyimpanan belum ditemukan.");
     }
+    
+    public abstract void prosedurAuditFisik();
 }
