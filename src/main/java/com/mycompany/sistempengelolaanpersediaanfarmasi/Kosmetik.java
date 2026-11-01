@@ -12,8 +12,12 @@ public class Kosmetik extends ProdukFarmasi implements RegulasiKetat {
     private String jenisKulit;
     private String areaPenggunaan;
     
-    public Kosmetik(String idProduk, String namaProduk, double harga, int stok, String expired, String jenisKulit, String areaPenggunaan) {
+    public Kosmetik(String idProduk, String namaProduk, double harga, int stok, String expired, 
+                    String jenisKulit, String areaPenggunaan) throws Exception {
         super(idProduk, namaProduk, harga, stok, expired);
+        if (jenisKulit.isEmpty()) {
+            throw new Exception("Jenis kulit harus diisi!");
+        }
         this.jenisKulit = jenisKulit;
         this.areaPenggunaan = areaPenggunaan;
     }

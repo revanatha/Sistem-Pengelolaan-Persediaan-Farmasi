@@ -17,7 +17,10 @@ public abstract class ProdukFarmasi {
     
     public static int totalProdukDitambahkan = 0;
     
-    public ProdukFarmasi(String idProduk, String namaProduk, double harga, int stok, String expired) {
+    public ProdukFarmasi(String idProduk, String namaProduk, double harga, int stok, String expired) throws Exception {
+        if(harga <= 0) {
+            throw new Exception("Harga produk harus lebih dari 0!");
+        }
         this.idProduk = idProduk;
         this.namaProduk = namaProduk;
         this.harga = harga;

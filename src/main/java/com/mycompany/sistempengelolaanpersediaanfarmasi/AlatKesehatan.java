@@ -12,9 +12,12 @@ package com.mycompany.sistempengelolaanpersediaanfarmasi;
 public class AlatKesehatan extends ProdukFarmasi implements DapatDiretur {
     private String kategoriAlat;
     
-    public AlatKesehatan (String idProduk, String namaProduk, double harga, 
-                          int stok, String expired, String kategoriAlat) {
+    public AlatKesehatan (String idProduk, String namaProduk, double harga, int stok, 
+                          String expired, String kategoriAlat) throws Exception {
         super(idProduk, namaProduk, harga, stok, expired);
+        if (kategoriAlat.isEmpty()) {
+            throw new Exception("Kategori alat harus diisi!");
+        }
         this.kategoriAlat = kategoriAlat;
     }
     

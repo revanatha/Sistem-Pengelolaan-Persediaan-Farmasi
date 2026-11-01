@@ -13,8 +13,11 @@ public class Obat extends ProdukFarmasi implements DapatDiretur, RegulasiKetat {
     private String jenis;
     
     public Obat(String idProduk, String namaProduk, double harga, int stok, 
-                String expired, String dosis, String jenis) {
+                String expired, String dosis, String jenis) throws Exception {
         super(idProduk, namaProduk, harga, stok, expired);
+        if (dosis.isEmpty()) {
+            throw new Exception("Dosis obat wajib diisi!");
+        }
         this.dosis = dosis;
         this.jenis = jenis;
     }
