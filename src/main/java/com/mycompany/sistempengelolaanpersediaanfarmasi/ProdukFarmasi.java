@@ -68,24 +68,14 @@ public abstract class ProdukFarmasi {
                            this.idProduk, this.namaProduk, this.harga, this.stok, this.expired);
     }
     
-    public void updateStok(int jumlah) {
-        this.stok += jumlah;
-        System.out.println("Stok berhasil ditambah. Stok sekarang: " + jumlah);
-    }
-    
-    public void updateStok(int jumlah, String alasan) {
-        if (this.stok - jumlah < 0) {
-            System.out.println("Error: Stok tidak mencukup untuk dikurangi.");
-        } else {
-            this.stok -= jumlah;
-            System.out.println("Stok berhasil dikurangi karena " + alasan);
-            System.out.println("Stok sekarang: " + this.stok);
-        }
-    }
-    
     public void caraSimpan() {
         System.out.println("SOP penyimpanan belum ditemukan.");
     }
     
     public abstract void prosedurAuditFisik();
+    
+    public void updateStok(int jumlahMasuk) {
+        this.stok += jumlahMasuk;
+        System.out.println("Stok berhasil ditambah. Stok sekarang: " + this.stok);
+    }
 }
