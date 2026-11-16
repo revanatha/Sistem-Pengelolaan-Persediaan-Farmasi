@@ -4,8 +4,10 @@
  */
 package com.mycompany.sistempengelolaanpersediaanfarmasi;
 
+import java.io.*;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Scanner;
 
 /**
  *
@@ -105,4 +107,63 @@ public class Apotek {
     public ProdukFarmasi getProdukByIndex(int index) { 
         return daftarProduk.get(index); 
     }
+    
+    public void simpanDataKeFile() {
+        try {
+            FileOutputStream fileKeluar = new FileOutputStream("data_apotek.dat");
+            ObjectOutputStream mesinPembeku = new ObjectOutputStream(fileKeluar);
+            
+            mesinPembeku.writeObject(this.daftarProduk);
+            mesinPembeku.writeObject(this.dataSupplier);
+            
+            mesinPembeku.close();
+            System.out.println("[SYSTEM LOG] Seluruh data produk dan supplier berhasil disimpan ke file data_apotek.dat");
+        } catch (Exception e) {
+            System.out.println("[SYSTEM ERROR] Gagal menyimpan data: " + e.getMessage());
+        }
+    }
+    
+    @SuppressWarnings("unchecked")
+    public void muatDataDariFile() {
+        try {
+            File cekFile = new File("data_apotek.dat");
+            if (!cekFile.exists()) {
+                System.out.println("[SYSTEM LOG] File data_apotek.dat belum ditemukan (memulai sesi baru).");
+                return;
+            }
+            
+            FileInputStream fileMasuk = new FileInputStream(cekFile);
+            ObjectInputStream mesinPembangkit = new ObjectInputStream(fileMasuk);
+            
+            this.daftarProduk = (ArrayList<ProdukFarmasi>) mesinPembangkit.readObject();
+            this.dataSupplier = (HashMap<String, Supplier>) mesinPembangkit.readObject();
+            
+            ProdukFarmasi.totalProdukDitambahkan = this.daftarProduk.size();
+            
+            mesinPembangkit.close();
+            System.out.println("[SYSTEM LOG] Data Produk (" + daftarProduk.size() + ") & supplier (" + dataSupplier.size() + ") berhasil dimuat ulang dari data_apotek.dat");
+        } catch (Exception e) {
+            System.out.println("[SYSTEM ERROR] Gagal memuat data: " + e.getMessage());
+        }
+    }
+    
+    public void bacaLogRestock() {
+        System.out.println("\n--- Riwayat Log Restock Apotek ---");
+        try {
+            File fileLog = new File("log_restock.txt");
+            if (!fileLog.exists()) {
+                System.out.println("Belum ada log aktivitas restock apotek.");
+                return;
+            }
+            
+            Scanner mesinBaca = new Scanner(fileLog);
+            while (mesinBaca.hasNextLine()) {
+                System.out.println(mesinBaca.nextLine());
+            }
+            mesinBaca.close();
+        } catch (FileNotFoundException e) {
+            System.out.println("Gagal membuka file log: " + e.getMessage());
+        }
+    }
 }
+

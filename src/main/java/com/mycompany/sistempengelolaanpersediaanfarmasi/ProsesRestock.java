@@ -4,6 +4,9 @@
  */
 package com.mycompany.sistempengelolaanpersediaanfarmasi;
 
+import java.io.FileWriter;
+import java.io.IOException;
+
 /**
  *
  * @author Talitha Reva Nabila
@@ -20,5 +23,18 @@ public class ProsesRestock {
         
         System.out.println("Status          : Produk berhasil di-restock.");
         System.out.println("===============================================");
+        
+        try {
+            FileWriter pipaTulis = new FileWriter("log_restock.txt", true);
+            String log = "Supplier: " + supplier.getNamaSupplier() + " (" + supplier.getIdSupplier() + ")"
+                        + " | Produk: " + produk.getNamaProduk() + " (" + produk.getIdProduk() + ")"
+                        + " | Masuk: " + jumlahMasuk + " | Stok Akhir: " + produk.getStok() + "\n";
+                        
+            pipaTulis.write(log);
+            pipaTulis.close();
+            System.out.println("[SYSTEM LOG] Riwayat Restock berhasil dicatat ke log_restock.txt");
+        } catch (IOException e) {
+            System.out.println("Peringatan: Gagal menulis log restock ke file. " + e.getMessage());
+        }
     }
 }

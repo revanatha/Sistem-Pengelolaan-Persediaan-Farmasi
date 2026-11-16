@@ -4,11 +4,15 @@
  */
 package com.mycompany.sistempengelolaanpersediaanfarmasi;
 
+import java.io.Serializable;
+
 /**
  *
  * @author Talitha Reva Nabila
  */
-public class Supplier {
+public class Supplier implements Serializable {
+    private static final long serialVersionUID = 1L;
+    
     private String idSupplier;
     private String namaSupplier;
     private String noKontak;

@@ -26,6 +26,8 @@ public class SistemPengelolaanPersediaanFarmasi {
         
         apotek.inisialisasiSistem();
         
+        apotek.muatDataDariFile();
+        
         boolean isRunning = true;
         
             
@@ -36,8 +38,9 @@ public class SistemPengelolaanPersediaanFarmasi {
             System.out.println("3. Cari Produk");
             System.out.println("4. Manajemen Supplier");
             System.out.println("5. Proses Restock");
-            System.out.println("6. Keluar");
-            System.out.print("Pilih Menu (1-6): ");
+            System.out.println("6. Baca File Log Restock");
+            System.out.println("7. Simpan & Keluar");
+            System.out.print("Pilih Menu (1-7): ");
             
             try {
                 int pilihan = scanner.nextInt();
@@ -77,13 +80,11 @@ public class SistemPengelolaanPersediaanFarmasi {
                             
                             System.out.print("Masukkan Jenis Obat: ");
                             String jenis = scanner.nextLine();
-                            scanner.nextLine();
                             
                             apotek.tambahProduk(new Obat(idProduk, namaProduk, harga, stok, expired, dosis, jenis));
                         } else if (kategori == 2) {
                             System.out.print("Masukkan Kategori Alat: ");
                             String kategoriAlat = scanner.nextLine();
-                            scanner.nextLine();
                             
                             apotek.tambahProduk(new AlatKesehatan(idProduk, namaProduk, harga, stok, expired, kategoriAlat));
                         } else if (kategori == 3) {
@@ -92,7 +93,6 @@ public class SistemPengelolaanPersediaanFarmasi {
                             
                             System.out.print("Masukkan Area Penggunaan: ");
                             String areaPenggunaan = scanner.nextLine();
-                            scanner.nextLine();
                             
                             apotek.tambahProduk(new Kosmetik(idProduk, namaProduk, harga, stok, expired, jenisKulit, areaPenggunaan));
                         }
@@ -138,7 +138,7 @@ public class SistemPengelolaanPersediaanFarmasi {
                         scanner.nextLine();
                         
                         if (menuSupplier == 1) {
-                            System.out.print("Masukkan ID Supplier (Sebagai Key): ");
+                            System.out.print("Masukkan ID Supplier: ");
                             String id = scanner.nextLine();
                             System.out.print("Masukkan Nama Supplier: ");
                             String nama = scanner.nextLine();
@@ -157,7 +157,7 @@ public class SistemPengelolaanPersediaanFarmasi {
                         break;
                     case 5:
                         System.out.println("\n--- Fitur Proses Restock Persediaan (Association) ---");
-                        System.out.print("Masukkan ID Supplier (PBF): ");
+                        System.out.print("Masukkan ID Supplier: ");
                         String idSupplier = scanner.nextLine();
                         Supplier supplier = apotek.getSupplier(idSupplier);
 
@@ -184,6 +184,10 @@ public class SistemPengelolaanPersediaanFarmasi {
                         scanner.nextLine();
                         break;
                     case 6:
+                        apotek.bacaLogRestock();
+                    case 7:
+                        System.out.println("Menyimpan sesi ke database internal...");
+                        apotek.simpanDataKeFile();
                         System.out.println("Terima kasih telah menggunakan Sistem Pengelolaan Persediaan Farmasi.");
                         isRunning = false;
                         break;

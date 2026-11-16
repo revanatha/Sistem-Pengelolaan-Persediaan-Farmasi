@@ -4,11 +4,15 @@
  */
 package com.mycompany.sistempengelolaanpersediaanfarmasi;
 
+import java.io.Serializable;
+
 /**
  *
  * @author Talitha Reva Nabila
  */
-public abstract class ProdukFarmasi {
+public abstract class ProdukFarmasi implements Serializable {
+    private static final long serialVersionUID = 1L;
+    
     private String idProduk;
     private String namaProduk;
     private double harga;
@@ -76,6 +80,6 @@ public abstract class ProdukFarmasi {
     
     public void updateStok(int jumlahMasuk) {
         this.stok += jumlahMasuk;
-        System.out.println("Stok berhasil ditambah. Stok sekarang: " + this.stok);
+        System.out.println("Stok saat ini   : " + this.stok);
     }
 }

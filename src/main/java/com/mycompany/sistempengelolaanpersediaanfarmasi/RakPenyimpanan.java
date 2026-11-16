@@ -4,11 +4,15 @@
  */
 package com.mycompany.sistempengelolaanpersediaanfarmasi;
 
+import java.io.Serializable;
+
 /**
  *
  * @author Talitha Reva Nabila
  */
-public class RakPenyimpanan {
+public class RakPenyimpanan implements Serializable {
+    private static final long serialVersionUID = 1L;
+    
     private String kodeRak;
     private int kapasitasRak;
     
@@ -18,6 +22,6 @@ public class RakPenyimpanan {
     }
     
     public void statusRak() {
-        System.out.println("[Rak " + kodeRak + "] tersedia. Kapasitas: " + kapasitasRak);
+        System.out.println("[" + kodeRak + "] tersedia. Kapasitas: " + kapasitasRak);
     }
 }
