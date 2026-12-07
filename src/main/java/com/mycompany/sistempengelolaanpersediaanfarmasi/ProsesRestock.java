@@ -37,4 +37,30 @@ public class ProsesRestock {
             System.out.println("Peringatan: Gagal menulis log restock ke file. " + e.getMessage());
         }
     }
+    
+    public static String eksekusiRestockGUI(Supplier supplier, ProdukFarmasi produk, int jumlahMasuk) {
+        int stokLama = produk.getStok();
+        produk.updateStok(jumlahMasuk);
+        
+        StringBuilder nota = new StringBuilder();
+        nota.append("Supplier     : ").append(supplier.getNamaSupplier())
+            .append(" (").append(supplier.getIdSupplier()).append(")\n");
+        nota.append("Produk       : ").append(produk.getNamaProduk())
+            .append(" (").append(produk.getIdProduk()).append(")\n");
+        nota.append("Stok Lama    : ").append(stokLama).append("\n");
+        nota.append("Jumlah Masuk : ").append(jumlahMasuk).append("\n");
+        nota.append("Stok Akhir   : ").append(produk.getStok()).append("\n");
+        nota.append("Status       : Produk berhasil di-restock.");
+        
+        try (FileWriter pipaTulis = new FileWriter("log_restock.txt", true)) {
+            String log = "Supplier: " + supplier.getNamaSupplier() + " (" + supplier.getIdSupplier() + ")"
+                        + " | Produk: " + produk.getNamaProduk() + " (" + produk.getIdProduk() + ")"
+                        + " | Masuk: " + jumlahMasuk + " | Stok Akhir: " + produk.getStok() + "\n";
+            pipaTulis.write(log);
+        } catch (IOException e) {
+            nota.append("\n[Peringatan Log] Gagal menulis log_restock.txt: ").append(e.getMessage());
+        }
+        return nota.toString();
+    }
 }
+

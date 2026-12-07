@@ -7,6 +7,7 @@ package com.mycompany.sistempengelolaanpersediaanfarmasi;
 import java.io.*;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Scanner;
 
@@ -231,5 +232,48 @@ public class Apotek {
             System.out.println("Gagal membuka file log: " + e.getMessage());
         }
     }
+    
+    public void setNamaApotek(String namaApotek) {
+        this.namaApotek = namaApotek;
+    }
+    
+    public boolean isIdProdukTerdaftar(String idProduk) {
+        for (ProdukFarmasi p : daftarProduk) {
+            if (p.getIdProduk().equalsIgnoreCase(idProduk)) {
+                return true;
+            }
+        }
+        return false;
+    }
+    
+    public boolean isIdSupplierTerdaftar(String idSupplier) {
+        return dataSupplier.containsKey(idSupplier);
+    }
+    
+    public ArrayList<ProdukFarmasi> getDaftarProduk() {
+        return this.daftarProduk;
+    }
+    
+    public ArrayList<Supplier> getDaftarSupplier() {
+        ArrayList<Supplier> hasil = new ArrayList<>(dataSupplier.values());
+        hasil.sort(Comparator.comparing(Supplier::getIdSupplier));
+        return hasil;
+    }
+    
+    public void hapusProduk(int index) {
+        if (index < 0 || index >= daftarProduk.size()) {
+            throw new IndexOutOfBoundsException("Indeks produk tidak valid.");
+        }
+        daftarProduk.remove(index);
+        ProdukFarmasi.totalProdukDitambahkan = daftarProduk.size();
+    }
+    
+    public ProdukFarmasi cariProdukObjek(String namaProduk) throws ProdukTidakDitemukanException {
+        for (ProdukFarmasi p : daftarProduk) {
+            if (p.getNamaProduk().equalsIgnoreCase(namaProduk.trim())) {
+                return p;
+            }
+        }
+        throw new ProdukTidakDitemukanException("Produk dengan nama '" + namaProduk.trim() + "' tidak terdaftar di sistem.");
+    }
 }
-

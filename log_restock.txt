@@ -7,3 +7,4 @@ Supplier: PT Kalbe Farma (SUP02) | Produk: Sunscreen SPF50 (KSM01) | Masuk: 20 |
 Supplier: PBF Sehat Jaya (S02) | Produk: Paracetamol (OB001) | Masuk: 100 | Stok Akhir: 200
 Supplier: PBF Sehat Jaya (S02) | Produk: Paracetamol (OB001) | Masuk: 100 | Stok Akhir: 300
 Supplier: PT Kimia Farma Trading (S01) | Produk: Diapet (OB004) | Masuk: 100 | Stok Akhir: 150
+Supplier: PBF Sehat Jaya (S02) | Produk: Amoxicillin (OB002) | Masuk: 50 | Stok Akhir: 110

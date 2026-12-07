@@ -19,6 +19,10 @@ public abstract class ProdukFarmasi implements Serializable {
     private int stok;
     private String expired;
     
+    private String lokasiRak = "Rak Umum";
+    private String catatan = "-";
+    private boolean perluResep = false;
+    
     public static int totalProdukDitambahkan = 0;
     
     public ProdukFarmasi(String idProduk, String namaProduk, double harga, int stok, String expired) throws Exception {
@@ -53,6 +57,30 @@ public abstract class ProdukFarmasi implements Serializable {
         return expired;
     }
     
+    public String getLokasiRak() {
+        return (lokasiRak == null || lokasiRak.isBlank()) ? "Rak Umum" : lokasiRak;
+    }
+    
+    public void setLokasiRak(String lokasiRak) {
+        this.lokasiRak = lokasiRak;
+    }
+    
+    public String getCatatan() {
+        return (catatan == null || catatan.isBlank()) ? "-" : catatan;
+    }
+    
+    public void setCatatan(String catatan) {
+        this.catatan = catatan;
+    }
+    
+    public boolean isPerluResep() {
+        return perluResep;
+    }
+    
+    public void setPerluResep(boolean perluResep) {
+        this.perluResep = perluResep;
+    }
+    
     public void setHarga(double harga) {
         if (harga >= 0) {
             this.harga = harga;
@@ -77,6 +105,13 @@ public abstract class ProdukFarmasi implements Serializable {
                 this.idProduk, this.namaProduk, this.harga, this.stok, this.expired);
     }
     
+    public String getDetailLengkap() {
+        return getInfoTeks()
+                + "\nLokasi Rak  : " + getLokasiRak()
+                + "\nPerlu Resep : " + (isPerluResep() ? "Ya" : "Tidak")
+                + "\nCatatan     : " + getCatatan();
+    }
+    
     public void caraSimpan() {
         System.out.println("SOP penyimpanan belum ditemukan.");
     }
@@ -88,3 +123,4 @@ public abstract class ProdukFarmasi implements Serializable {
         System.out.println("Stok saat ini   : " + this.stok);
     }
 }
+
