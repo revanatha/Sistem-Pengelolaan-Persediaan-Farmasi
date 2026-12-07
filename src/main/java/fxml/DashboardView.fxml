@@ -11,12 +11,10 @@
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.mycompany.sistempengelolaanpersediaanfarmasi.DashboardController">
 
-    <!-- ToggleGroup agar RadioButton jenis produk bersifat eksklusif -->
     <fx:define>
         <ToggleGroup fx:id="tgJenisProduk"/>
     </fx:define>
 
-    <!-- ZONA TOP: Header / Navbar -->
     <top>
         <HBox spacing="12" alignment="CENTER_LEFT" style="-fx-background-color: #1f3a5f;">
             <padding>
@@ -39,18 +37,15 @@
         </HBox>
     </top>
 
-    <!-- ZONA CENTER: TabPane (3 modul interaktif) -->
     <center>
         <TabPane tabClosingPolicy="UNAVAILABLE">
 
-            <!-- TAB 1: MANAJEMEN PRODUK -->
             <Tab text="Manajemen Produk">
                 <HBox spacing="18">
                     <padding>
                         <Insets top="15" right="15" bottom="15" left="15"/>
                     </padding>
 
-                    <!-- Kolom kiri: form input produk lengkap -->
                     <ScrollPane fitToWidth="true" prefWidth="450" style="-fx-background-color: transparent;">
                         <VBox spacing="8">
                             <padding>
@@ -59,7 +54,6 @@
                             <Label text="Form Tambah Produk (FXML)"
                                    style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #1f3a5f;"/>
 
-                            <!-- RadioButton + ToggleGroup -->
                             <Label text="Jenis Produk:"/>
                             <HBox spacing="12">
                                 <RadioButton fx:id="rbObat" text="Obat" selected="true"
@@ -70,8 +64,7 @@
                                              toggleGroup="$tgJenisProduk" onAction="#handlePilihJenis"/>
                             </HBox>
 
-                            <GridPane hgap="10" vgap="3">
-                                <!-- ID Produk -->
+                            <GridPane hgap="10" vgap="3">                                <!-- ID Produk -->
                                 <Label text="ID Produk:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
                                 <TextField fx:id="tfIdProduk" promptText="Contoh: OB003" prefWidth="250"
                                            onKeyPressed="#handleKeyFormProduk"
@@ -80,7 +73,6 @@
                                        style="-fx-text-fill: #dc2626; -fx-font-size: 11px;"
                                        GridPane.columnIndex="1" GridPane.rowIndex="1"/>
 
-                                <!-- Nama Produk -->
                                 <Label text="Nama Produk:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
                                 <TextField fx:id="tfNamaProduk" promptText="Minimal 3 karakter..."
                                            onKeyPressed="#handleKeyFormProduk"
@@ -89,7 +81,6 @@
                                        style="-fx-text-fill: #dc2626; -fx-font-size: 11px;"
                                        GridPane.columnIndex="1" GridPane.rowIndex="3"/>
 
-                                <!-- Harga -->
                                 <Label text="Harga (Rp):" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
                                 <TextField fx:id="tfHarga" promptText="Contoh: 15000"
                                            onKeyPressed="#handleKeyFormProduk"
@@ -98,7 +89,6 @@
                                        style="-fx-text-fill: #dc2626; -fx-font-size: 11px;"
                                        GridPane.columnIndex="1" GridPane.rowIndex="5"/>
 
-                                <!-- Stok -->
                                 <Label text="Stok Awal:" GridPane.columnIndex="0" GridPane.rowIndex="6"/>
                                 <TextField fx:id="tfStok" promptText="Contoh: 50 (Tekan Enter)"
                                            onKeyPressed="#handleKeyFormProduk"
@@ -107,7 +97,6 @@
                                        style="-fx-text-fill: #dc2626; -fx-font-size: 11px;"
                                        GridPane.columnIndex="1" GridPane.rowIndex="7"/>
 
-                                <!-- DatePicker Kedaluwarsa -->
                                 <Label text="Kedaluwarsa:" GridPane.columnIndex="0" GridPane.rowIndex="8"/>
                                 <DatePicker fx:id="dpExpired" prefWidth="250"
                                             GridPane.columnIndex="1" GridPane.rowIndex="8"/>
@@ -115,7 +104,6 @@
                                        style="-fx-text-fill: #dc2626; -fx-font-size: 11px;"
                                        GridPane.columnIndex="1" GridPane.rowIndex="9"/>
 
-                                <!-- ComboBox Lokasi Rak -->
                                 <Label text="Lokasi Rak:" GridPane.columnIndex="0" GridPane.rowIndex="10"/>
                                 <ComboBox fx:id="cbLokasiRak" promptText="Pilih lokasi rak" prefWidth="250"
                                           GridPane.columnIndex="1" GridPane.rowIndex="10"/>
@@ -123,7 +111,6 @@
                                        style="-fx-text-fill: #dc2626; -fx-font-size: 11px;"
                                        GridPane.columnIndex="1" GridPane.rowIndex="11"/>
 
-                                <!-- Atribut khusus dinamis (berubah sesuai RadioButton) -->
                                 <Label fx:id="lblKhusus1" text="Dosis:" GridPane.columnIndex="0" GridPane.rowIndex="12"/>
                                 <TextField fx:id="tfKhusus1" promptText="Contoh: 500mg"
                                            onKeyPressed="#handleKeyFormProduk"
@@ -141,15 +128,12 @@
                                        GridPane.columnIndex="1" GridPane.rowIndex="15"/>
                             </GridPane>
 
-                            <!-- TextArea Catatan -->
                             <Label text="Catatan Penyimpanan (Opsional):"/>
                             <TextArea fx:id="taCatatan" promptText="Contoh: Hindari sinar matahari langsung..."
                                       prefRowCount="3" wrapText="true"/>
 
-                            <!-- CheckBox -->
                             <CheckBox fx:id="chkPerluResep" text="Produk memerlukan resep dokter"/>
 
-                            <!-- Dua tombol memanggil 1 method ActionEvent bersama -->
                             <HBox spacing="10">
                                 <Button fx:id="btnTambahProduk" text="Tambah Produk"
                                         onAction="#handleAksiProduk"
@@ -161,7 +145,6 @@
                         </VBox>
                     </ScrollPane>
 
-                    <!-- Kolom kanan: live search, ListView (MouseEvent), dan aksi dialog -->
                     <VBox spacing="10" HBox.hgrow="ALWAYS">
                         <Label text="Daftar Produk (Klik Ganda = Detail | Klik Kanan = Info Cepat)"
                                style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #1f3a5f;"/>
@@ -187,7 +170,6 @@
                 </HBox>
             </Tab>
 
-            <!-- TAB 2: REGISTRASI SUPPLIER (VALIDASI REGEX &amp; UNIQUENESS) -->
             <Tab text="Manajemen Supplier">
                 <HBox spacing="20">
                     <padding>
@@ -233,8 +215,7 @@
                     </VBox>
                 </HBox>
             </Tab>
-
-            <!-- TAB 3: RESTOCK &amp; LOG FILE I/O -->
+            
             <Tab text="Restock &amp; Log">
                 <VBox spacing="12">
                     <padding>
@@ -282,7 +263,6 @@
         </TabPane>
     </center>
 
-    <!-- ZONA BOTTOM: Status Bar -->
     <bottom>
         <HBox spacing="15" alignment="CENTER_LEFT"
               style="-fx-background-color: #f1f5f9; -fx-border-color: #cbd5e1; -fx-border-width: 1 0 0 0;">
