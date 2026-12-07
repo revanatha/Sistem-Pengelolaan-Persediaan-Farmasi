@@ -72,6 +72,11 @@ public abstract class ProdukFarmasi implements Serializable {
                            this.idProduk, this.namaProduk, this.harga, this.stok, this.expired);
     }
     
+    public String getInfoTeks() {
+        return String.format("ID: %s | %s | Rp%,.0f | Stok: %d | Exp: %s",
+                this.idProduk, this.namaProduk, this.harga, this.stok, this.expired);
+    }
+    
     public void caraSimpan() {
         System.out.println("SOP penyimpanan belum ditemukan.");
     }

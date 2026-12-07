@@ -30,6 +30,12 @@ public class Kosmetik extends ProdukFarmasi implements RegulasiKetat {
     }
     
     @Override
+    public String getInfoTeks() {
+        return "[Kosmetik] " + super.getInfoTeks()
+                + String.format(" | Jenis Kulit: %s | Area: %s", this.jenisKulit, this.areaPenggunaan);
+    }
+    
+    @Override
     public void caraSimpan() {
         System.out.println("SOP Simpan Kosmetik: Simpan di suhu ruang, pastikan tertutup rapat, dan hindari paparan sinar matahari langsung.");
     }

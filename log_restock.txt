@@ -4,3 +4,6 @@ Supplier: PT Kalbe Farma (SUP02) | Produk: Termometer (ALK01) | Masuk: 20 | Stok
 Supplier: PT Kimia Farma (SUP01) | Produk: Paracetamol (OBT01) | Masuk: 30 | Stok Akhir: 80
 Supplier: PT Kimia Farma (SUP01) | Produk: Paracetamol (OBT01) | Masuk: 30 | Stok Akhir: 80
 Supplier: PT Kalbe Farma (SUP02) | Produk: Sunscreen SPF50 (KSM01) | Masuk: 20 | Stok Akhir: 50
+Supplier: PBF Sehat Jaya (S02) | Produk: Paracetamol (OB001) | Masuk: 100 | Stok Akhir: 200
+Supplier: PBF Sehat Jaya (S02) | Produk: Paracetamol (OB001) | Masuk: 100 | Stok Akhir: 300
+Supplier: PT Kimia Farma Trading (S01) | Produk: Diapet (OB004) | Masuk: 100 | Stok Akhir: 150

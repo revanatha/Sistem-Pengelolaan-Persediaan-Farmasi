@@ -6,6 +6,7 @@ package com.mycompany.sistempengelolaanpersediaanfarmasi;
 
 import java.io.*;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Scanner;
 
@@ -106,6 +107,71 @@ public class Apotek {
     
     public ProdukFarmasi getProdukByIndex(int index) { 
         return daftarProduk.get(index); 
+    }
+    
+    public String getNamaApotek() {
+        return namaApotek;
+    }
+
+    public int getJumlahSupplier() {
+        return dataSupplier.size();
+    }
+    
+    public Collection<Supplier> getSemuaSupplier() {
+        return dataSupplier.values();
+    }
+
+    public int getTotalStok() {
+        int total = 0;
+        for (ProdukFarmasi p : daftarProduk) {
+            total += p.getStok();
+        }
+        return total;
+    }
+    
+    public String getSemuaProdukTeks() {
+        if (daftarProduk.isEmpty()) {
+            return "Belum ada produk yang tersimpan di apotek.";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < daftarProduk.size(); i++) {
+            sb.append(i + 1).append(". ").append(daftarProduk.get(i).getInfoTeks()).append("\n");
+        }
+        return sb.toString();
+    }
+    
+    public String cariProdukLiveTeks(String kataKunci) {
+        if (kataKunci == null || kataKunci.trim().isEmpty()) {
+            return getSemuaProdukTeks();
+        }
+        String kunci = kataKunci.trim().toLowerCase();
+        StringBuilder sb = new StringBuilder();
+        int nomor = 1;
+        for (ProdukFarmasi p : daftarProduk) {
+            if (p.getNamaProduk().toLowerCase().contains(kunci)) {
+                sb.append(nomor++).append(". ").append(p.getInfoTeks()).append("\n");
+            }
+        }
+        if (sb.length() == 0) {
+            return "Tidak ada produk yang cocok dengan kata kunci: \"" + kataKunci + "\"";
+        }
+        return sb.toString();
+    }
+    
+    public String getLogRestockTeks() {
+        File fileLog = new File("log_restock.txt");
+        if (!fileLog.exists()) {
+            return "Belum ada log aktivitas restock apotek.";
+        }
+        StringBuilder sb = new StringBuilder();
+        try (Scanner mesinBaca = new Scanner(fileLog)) {
+            while (mesinBaca.hasNextLine()) {
+                sb.append(mesinBaca.nextLine()).append("\n");
+            }
+        } catch (FileNotFoundException e) {
+            return "Gagal membuka file log: " + e.getMessage();
+        }
+        return sb.toString();
     }
     
     public void simpanDataKeFile() {

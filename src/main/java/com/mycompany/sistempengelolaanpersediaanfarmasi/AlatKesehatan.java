@@ -29,6 +29,12 @@ public class AlatKesehatan extends ProdukFarmasi implements DapatDiretur {
     }
     
     @Override
+    public String getInfoTeks() {
+        return "[Alat Kesehatan] " + super.getInfoTeks()
+                + String.format(" | Kategori Alat: %s", this.kategoriAlat);
+    }
+    
+    @Override
     public void caraSimpan() {
         System.out.println("SOP Simpan Alkes: Simpan di tempat yang kering dan higienis.");
     }

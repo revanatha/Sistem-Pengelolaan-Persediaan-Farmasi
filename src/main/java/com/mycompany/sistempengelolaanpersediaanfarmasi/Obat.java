@@ -30,6 +30,12 @@ public class Obat extends ProdukFarmasi implements DapatDiretur, RegulasiKetat {
     }
     
     @Override
+    public String getInfoTeks() {
+        return "[Obat] " + super.getInfoTeks()
+                + String.format(" | Dosis: %s | Jenis: %s", this.dosis, this.jenis);
+    }
+    
+    @Override
     public void caraSimpan() {
         System.out.println("SOP Simpan Obat: Simpan di tempat yang sejuk dan hindari sinar matahari langsung agar zat aktif tidak rusak.");
     }
