@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package com.mycompany.sistempengelolaanpersediaanfarmasi;
+package com.mycompany.sistempengelolaanpersediaanfarmasi.model;
 
 /**
  *
@@ -10,13 +10,14 @@ package com.mycompany.sistempengelolaanpersediaanfarmasi;
  */
 
 public class AlatKesehatan extends ProdukFarmasi implements DapatDiretur {
+    private static final long serialVersionUID = 1L;
     private String kategoriAlat;
     
     public AlatKesehatan (String idProduk, String namaProduk, double harga, int stok, 
-                          String expired, String kategoriAlat) throws Exception {
+                          String expired, String kategoriAlat) {
         super(idProduk, namaProduk, harga, stok, expired);
-        if (kategoriAlat.isEmpty()) {
-            throw new Exception("Kategori alat harus diisi!");
+        if (kategoriAlat == null || kategoriAlat.isBlank()) {
+            throw new IllegalArgumentException("Kategori alat harus diisi!");
         }
         this.kategoriAlat = kategoriAlat;
     }

@@ -2,22 +2,28 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package com.mycompany.sistempengelolaanpersediaanfarmasi;
+package com.mycompany.sistempengelolaanpersediaanfarmasi.model;
 
 /**
  *
  * @author Talitha Reva Nabila
  */
 public class Obat extends ProdukFarmasi implements DapatDiretur, RegulasiKetat {
+    private static final long serialVersionUID = 1L;
     private String dosis;
     private String jenis;
     
     public Obat(String idProduk, String namaProduk, double harga, int stok, 
-                String expired, String dosis, String jenis) throws Exception {
+                String expired, String dosis, String jenis) {
         super(idProduk, namaProduk, harga, stok, expired);
-        if (dosis.isEmpty()) {
-            throw new Exception("Dosis obat wajib diisi!");
+        if (dosis == null || dosis.isBlank()) {
+            throw new IllegalArgumentException("Dosis obat wajib diisi!");
         }
+        
+        if (jenis == null || jenis.isBlank()) {
+            throw new IllegalArgumentException("Jenis obat wajib diisi!");
+        }
+        
         this.dosis = dosis;
         this.jenis = jenis;
     }

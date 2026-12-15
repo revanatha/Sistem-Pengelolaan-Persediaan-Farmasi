@@ -2,22 +2,28 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package com.mycompany.sistempengelolaanpersediaanfarmasi;
+package com.mycompany.sistempengelolaanpersediaanfarmasi.model;
 
 /**
  *
  * @author Talitha Reva Nabila
  */
 public class Kosmetik extends ProdukFarmasi implements RegulasiKetat {
+    private static final long serialVersionUID = 1L;
     private String jenisKulit;
     private String areaPenggunaan;
     
     public Kosmetik(String idProduk, String namaProduk, double harga, int stok, String expired, 
-                    String jenisKulit, String areaPenggunaan) throws Exception {
+                    String jenisKulit, String areaPenggunaan){
         super(idProduk, namaProduk, harga, stok, expired);
-        if (jenisKulit.isEmpty()) {
-            throw new Exception("Jenis kulit harus diisi!");
+        if (jenisKulit == null || jenisKulit.isBlank()) {
+            throw new IllegalArgumentException("Jenis kulit harus diisi!");
         }
+        
+        if (areaPenggunaan == null || areaPenggunaan.isBlank()) {
+            throw new IllegalArgumentException("Area penggunaan harus diisi!");
+        }
+        
         this.jenisKulit = jenisKulit;
         this.areaPenggunaan = areaPenggunaan;
     }
