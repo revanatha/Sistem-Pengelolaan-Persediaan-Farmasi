@@ -5,8 +5,13 @@
 package com.mycompany.sistempengelolaanpersediaanfarmasi.model;
 
 import java.io.Serializable;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+
 
 /**
+ * Kelas abstrak induk seluruh produk farmasi (Obat, Alat Kesehatan, Kosmetik).
+ * Seluruh aturan validasi domain produk ditegakkan di sini (Single Source of Truth).
  *
  * @author Talitha Reva Nabila
  */
@@ -17,6 +22,11 @@ public abstract class ProdukFarmasi implements Serializable {
     public static final int PANJANG_MINIMAL_NAMA = 3;
     private static final String LOKASI_RAK_DEFAULT = "Rak Umum";
     private static final String CATATAN_DEFAULT = "-";
+
+    private static final String PESAN_HARGA = "Harga produk harus lebih dari 0!";
+    private static final String PESAN_STOK = "Stok tidak boleh negatif.";
+    private static final String PESAN_FORMAT_TANGGAL = "Format tanggal kedaluwarsa harus yyyy-MM-dd (contoh: 2028-12-31).";
+    private static final String PESAN_SUDAH_KEDALUWARSA = "Produk sudah/akan kedaluwarsa hari ini, tidak dapat ditambahkan.";
     
     private String idProduk;
     private String namaProduk;
@@ -28,8 +38,16 @@ public abstract class ProdukFarmasi implements Serializable {
     private String catatan = CATATAN_DEFAULT;
     private boolean perluResep = false;
     
-    public static int totalProdukDitambahkan = 0;
-    
+    /**
+     * Membuat produk farmasi baru setelah seluruh data lolos validasi domain.
+     *
+     * @param idProduk   ID produk, format 2 huruf kapital + 3 angka (contoh: OB003)
+     * @param namaProduk nama produk, minimal {@value #PANJANG_MINIMAL_NAMA} karakter
+     * @param harga      harga produk, harus lebih dari 0
+     * @param stok       stok awal, tidak boleh negatif
+     * @param expired    tanggal kedaluwarsa format yyyy-MM-dd, harus setelah hari ini
+     * @throws IllegalArgumentException jika salah satu data melanggar aturan validasi
+     */
     public ProdukFarmasi(String idProduk, String namaProduk, double harga, int stok, String expired){
         if (idProduk == null || !idProduk.trim().matches(POLA_ID)) {
             throw new IllegalArgumentException("ID produk harus berformat 2 huruf kapital + 3 angka (contoh: OB003).");
@@ -40,23 +58,35 @@ public abstract class ProdukFarmasi implements Serializable {
         }
         
         if(harga <= 0) {
-            throw new IllegalArgumentException("Harga produk harus lebih dari 0!");
+            throw new IllegalArgumentException(PESAN_HARGA);
         }
         
         if (stok < 0) {
-            throw new IllegalArgumentException("Stok tidak boleh negatif.");
+            throw new IllegalArgumentException(PESAN_STOK);
         }
+       
+        validasiKedaluwarsa(expired);
         
+        this.idProduk = idProduk.trim();
+        this.namaProduk = namaProduk.trim();
+        this.harga = harga;
+        this.stok = stok;
+        this.expired = expired.trim();
+    }
+    
+    private static void validasiKedaluwarsa(String expired) {
         if (expired == null || expired.isBlank()) {
             throw new IllegalArgumentException("Tanggal kedaluwarsa wajib diisi.");
         }
-        
-        this.idProduk = idProduk;
-        this.namaProduk = namaProduk;
-        this.harga = harga;
-        this.stok = stok;
-        this.expired = expired;
-        totalProdukDitambahkan++;
+        LocalDate tanggal;
+        try {
+            tanggal = LocalDate.parse(expired.trim());
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException(PESAN_FORMAT_TANGGAL);
+        }
+        if (!tanggal.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException(PESAN_SUDAH_KEDALUWARSA);
+        }
     }
     
     public String getIdProduk() {
@@ -103,18 +133,30 @@ public abstract class ProdukFarmasi implements Serializable {
         this.perluResep = perluResep;
     }
     
+    /**
+     * Mengubah harga produk.
+     *
+     * @param harga harga baru, harus lebih dari 0
+     * @throws IllegalArgumentException jika harga kurang dari atau sama dengan 0
+     */
     public void setHarga(double harga) {
-        if (harga >= 0) {
-            this.harga = harga;
-        } else {
-            System.out.println("Error: Harga tidak boleh negatif!");
+        if (harga <= 0) {
+            throw new IllegalArgumentException(PESAN_HARGA);
         }
+        this.harga = harga;
     }
     
+    /**
+     * Mengubah stok produk.
+     *
+     * @param stok stok baru, tidak boleh negatif
+     * @throws IllegalArgumentException jika stok negatif
+     */
     public void setStok(int stok) {
-        if (stok >= 0) {
-            this.stok = stok;
+        if (stok < 0) {
+            throw new IllegalArgumentException(PESAN_STOK);
         }
+        this.stok = stok;
     }
     
     public void tampilkanInfo() {
@@ -122,11 +164,17 @@ public abstract class ProdukFarmasi implements Serializable {
                            this.idProduk, this.namaProduk, this.harga, this.stok, this.expired);
     }
     
+    /**
+     * @return ringkasan satu baris produk (ID, nama, harga, stok, kedaluwarsa) untuk ditampilkan di UI
+     */
     public String getInfoTeks() {
         return String.format("ID: %s | %s | Rp%,.0f | Stok: %d | Exp: %s",
                 this.idProduk, this.namaProduk, this.harga, this.stok, this.expired);
     }
     
+    /**
+     * @return info produk lengkap termasuk lokasi rak, status resep, dan catatan
+     */
     public String getDetailLengkap() {
         return getInfoTeks()
                 + "\nLokasi Rak  : " + getLokasiRak()
@@ -139,7 +187,13 @@ public abstract class ProdukFarmasi implements Serializable {
     }
     
     public abstract void prosedurAuditFisik();
-    
+   
+    /**
+     * Menambah stok akibat restock.
+     *
+     * @param jumlahMasuk jumlah barang masuk, harus lebih dari 0
+     * @throws IllegalArgumentException jika jumlah kurang dari atau sama dengan 0
+     */
     public void updateStok(int jumlahMasuk) {
         if (jumlahMasuk <= 0) {
             throw new IllegalArgumentException("Jumlah restock harus lebih dari 0.");
@@ -147,4 +201,3 @@ public abstract class ProdukFarmasi implements Serializable {
         this.stok += jumlahMasuk;
     }
 }
-

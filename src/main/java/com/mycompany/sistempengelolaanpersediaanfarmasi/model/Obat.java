@@ -5,6 +5,7 @@
 package com.mycompany.sistempengelolaanpersediaanfarmasi.model;
 
 /**
+ * Produk farmasi berjenis obat (dapat diretur dan diawasi BPOM).
  *
  * @author Talitha Reva Nabila
  */
@@ -12,7 +13,19 @@ public class Obat extends ProdukFarmasi implements DapatDiretur, RegulasiKetat {
     private static final long serialVersionUID = 1L;
     private String dosis;
     private String jenis;
-    
+   
+    /**
+     * Membuat obat baru.
+     *
+     * @param idProduk   ID produk (lihat {@link ProdukFarmasi})
+     * @param namaProduk nama produk
+     * @param harga      harga, harus lebih dari 0
+     * @param stok       stok awal, tidak boleh negatif
+     * @param expired    tanggal kedaluwarsa format yyyy-MM-dd
+     * @param dosis      dosis obat, wajib diisi
+     * @param jenis      jenis obat (tablet, kapsul, dst.), wajib diisi
+     * @throws IllegalArgumentException jika ada data yang melanggar aturan validasi
+     */
     public Obat(String idProduk, String namaProduk, double harga, int stok, 
                 String expired, String dosis, String jenis) {
         super(idProduk, namaProduk, harga, stok, expired);

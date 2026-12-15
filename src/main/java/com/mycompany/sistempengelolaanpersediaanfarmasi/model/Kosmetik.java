@@ -5,6 +5,7 @@
 package com.mycompany.sistempengelolaanpersediaanfarmasi.model;
 
 /**
+ * Produk farmasi berjenis kosmetik (diawasi BPOM).
  *
  * @author Talitha Reva Nabila
  */
@@ -13,6 +14,18 @@ public class Kosmetik extends ProdukFarmasi implements RegulasiKetat {
     private String jenisKulit;
     private String areaPenggunaan;
     
+    /**
+     * Membuat kosmetik baru.
+     *
+     * @param idProduk       ID produk (lihat {@link ProdukFarmasi})
+     * @param namaProduk     nama produk
+     * @param harga          harga, harus lebih dari 0
+     * @param stok           stok awal, tidak boleh negatif
+     * @param expired        tanggal kedaluwarsa format yyyy-MM-dd
+     * @param jenisKulit     jenis kulit sasaran, wajib diisi
+     * @param areaPenggunaan area penggunaan, wajib diisi
+     * @throws IllegalArgumentException jika ada data yang melanggar aturan validasi
+     */
     public Kosmetik(String idProduk, String namaProduk, double harga, int stok, String expired, 
                     String jenisKulit, String areaPenggunaan){
         super(idProduk, namaProduk, harga, stok, expired);

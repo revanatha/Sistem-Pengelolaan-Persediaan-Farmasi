@@ -29,7 +29,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
-                    <mainClass>com.mycompany.sistempengelolaanpersediaan</mainClass>
+                    <mainClass>com.mycompany.sistempengelolaanpersediaanfarmasi.Launcher</mainClass>
                 </configuration>
             </plugin>
         </plugins>

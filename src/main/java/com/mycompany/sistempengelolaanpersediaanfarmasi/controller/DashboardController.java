@@ -8,7 +8,15 @@ package com.mycompany.sistempengelolaanpersediaanfarmasi.controller;
  *
  * @author Talitha Reva Nabila
  */
-
+import com.mycompany.sistempengelolaanpersediaanfarmasi.model.Apotek;
+import com.mycompany.sistempengelolaanpersediaanfarmasi.model.AlatKesehatan;
+import com.mycompany.sistempengelolaanpersediaanfarmasi.model.Kosmetik;
+import com.mycompany.sistempengelolaanpersediaanfarmasi.model.Obat;
+import com.mycompany.sistempengelolaanpersediaanfarmasi.model.ProdukFarmasi;
+import com.mycompany.sistempengelolaanpersediaanfarmasi.model.ProdukTidakDitemukanException;
+import com.mycompany.sistempengelolaanpersediaanfarmasi.model.Supplier;
+import com.mycompany.sistempengelolaanpersediaanfarmasi.view.DialogHelper;
+import java.io.IOException;
 import java.util.*;
 import javafx.scene.input.*;
 import javafx.scene.control.*;
@@ -19,6 +27,19 @@ import javafx.scene.control.Alert.AlertType;
 
 public class DashboardController {
     private static final String STYLE_ERROR_BORDER = "-fx-border-color: #dc2626;";
+    private static final String STYLE_NORMAL = "";
+    private static final String PREFIX_PETUGAS = "Petugas: ";
+    private static final String PESAN_WAJIB_DIISI = "Kolom ini wajib diisi.";
+    private static final String PESAN_HARGA_ANGKA = "Harga harus berupa angka.";
+    private static final String PESAN_STOK_ANGKA = "Stok harus berupa angka bulat.";
+    private static final String PESAN_JUMLAH_ANGKA = "Jumlah restock harus berupa angka bulat.";
+    private static final String JUDUL_TIPE_DATA = "Kesalahan Tipe Data";
+    private static final String JUDUL_ATURAN_BISNIS = "Aturan Bisnis Dilanggar";
+    private static final String JUDUL_BELUM_DIPILIH = "Belum Dipilih";
+    private static final String JUDUL_KESALAHAN_FILE = "Kesalahan File";
+    private static final String JUDUL_RESTOCK_CEPAT = "Restock Cepat";
+    private static final List<String> OPSI_LOKASI_RAK = List.of("Rak A (Obat Umum)", "Rak B (Obat Keras)",
+                                               "Rak C (Alat Kesehatan)", "Rak D (Kosmetik)", "Rak Pendingin");
     
     private Apotek apotek;
     private Runnable onLogoutCallback;
@@ -78,8 +99,7 @@ public class DashboardController {
     
     @FXML
     public void initialize() {
-        cbLokasiRak.getItems().addAll("Rak A (Obat Umum)", "Rak B (Obat Keras)", "Rak C (Alat Kesehatan)",
-                "Rak D (Kosmetik)", "Rak Pendingin");
+        cbLokasiRak.getItems().addAll(OPSI_LOKASI_RAK);
         dpExpired.setValue(null);
     }
     
@@ -88,47 +108,49 @@ public class DashboardController {
         this.onLogoutCallback = onLogout;
 
         lblJudulApotek.setText(apotek.getNamaApotek().toUpperCase());
-        lblPetugasAktif.setText("Petugas: " + namaPetugas);
+        lblPetugasAktif.setText(PREFIX_PETUGAS + namaPetugas);
         refreshSemuaTampilan();
     }
     
     @FXML
     private void handlePilihJenis(ActionEvent event) {
+        perbaruiFormJenis();
+    }
+    
+    private void perbaruiFormJenis() {
         if (rbObat.isSelected()) {
-            lblKhusus1.setText("Dosis:");
-            tfKhusus1.setPromptText("Contoh: 500mg");
-            lblKhusus2.setText("Jenis Obat:");
-            tfKhusus2.setPromptText("Contoh: Tablet");
-            tfKhusus2.setDisable(false);
+            aturFieldKhusus("Dosis:", "Contoh: 500mg", "Jenis Obat:", "Contoh: Tablet", true);
         } else if (rbAlkes.isSelected()) {
-            lblKhusus1.setText("Kategori Alat:");
-            tfKhusus1.setPromptText("Contoh: Diagnostik");
-            lblKhusus2.setText("-");
-            tfKhusus2.clear();
-            tfKhusus2.setPromptText("Tidak diperlukan");
-            tfKhusus2.setDisable(true);
+            aturFieldKhusus("Kategori Alat:", "Contoh: Diagnostik", "-", "Tidak diperlukan", false);
         } else {
-            lblKhusus1.setText("Jenis Kulit:");
-            tfKhusus1.setPromptText("Contoh: Berminyak");
-            lblKhusus2.setText("Area Penggunaan:");
-            tfKhusus2.setPromptText("Contoh: Wajah");
-            tfKhusus2.setDisable(false);
+            aturFieldKhusus("Jenis Kulit:", "Contoh: Berminyak", "Area Penggunaan:", "Contoh: Wajah", true);
         }
         lblErrorKhusus1.setText("");
         lblErrorKhusus2.setText("");
-        tfKhusus1.setStyle("");
-        tfKhusus2.setStyle("");
+        tfKhusus1.setStyle(STYLE_NORMAL);
+        tfKhusus2.setStyle(STYLE_NORMAL);
+    }
+    
+    private void aturFieldKhusus(String label1, String prompt1, String label2, String prompt2, boolean field2Aktif) {
+        lblKhusus1.setText(label1);
+        tfKhusus1.setPromptText(prompt1);
+        lblKhusus2.setText(label2);
+        tfKhusus2.setPromptText(prompt2);
+        if (!field2Aktif) {
+            tfKhusus2.clear();
+        }
+        tfKhusus2.setDisable(!field2Aktif);
     }
     
     @FXML
-    private void handleAksiProduk(ActionEvent event) {
-        Button sumber = (Button) event.getSource();
-        if ("btnTambahProduk".equals(sumber.getId())) {
-            prosesTambahProduk();
-        } else if ("btnResetProduk".equals(sumber.getId())) {
-            resetFormProduk();
-            lblStatusBar.setText("Form produk dibersihkan.");
-        }
+    private void handleTambahProduk(ActionEvent event) {
+        prosesTambahProduk();
+    }
+    
+    @FXML
+    private void handleResetProduk(ActionEvent event) {
+        resetFormProduk();
+        lblStatusBar.setText("Form produk dibersihkan.");
     }
     
     @FXML
@@ -140,68 +162,8 @@ public class DashboardController {
     
      private void prosesTambahProduk() {
         bersihkanErrorProduk();
-        boolean isValid = true;
-
-        String id = tfIdProduk.getText().trim().toUpperCase();
-        String nama = tfNamaProduk.getText().trim();
-        String teksHarga = tfHarga.getText().trim();
-        String teksStok = tfStok.getText().trim();
-        LocalDate expired = dpExpired.getValue();
-        String lokasi = cbLokasiRak.getValue();
-        String khusus1 = tfKhusus1.getText().trim();
-        String khusus2 = tfKhusus2.getText().trim();
         
-        if (id.isEmpty()) {
-            setErrorField(tfIdProduk, lblErrorId, "ID produk wajib diisi.");
-            isValid = false;
-        } else if (!id.matches("[A-Z]{2}\\d{3}")) {
-            setErrorField(tfIdProduk, lblErrorId, "Format ID: 2 huruf + 3 angka (contoh: OB003).");
-            isValid = false;
-        } else if (apotek.isIdProdukTerdaftar(id)) {
-            setErrorField(tfIdProduk, lblErrorId, "ID " + id + " sudah terdaftar (duplikasi ditolak).");
-            isValid = false;
-        }
-        
-        if (nama.isEmpty()) {
-            setErrorField(tfNamaProduk, lblErrorNama, "Nama produk wajib diisi.");
-            isValid = false;
-        } else if (nama.length() < 3) {
-            setErrorField(tfNamaProduk, lblErrorNama, "Nama produk minimal 3 karakter.");
-            isValid = false;
-        }
-
-        if (teksHarga.isEmpty()) {
-            setErrorField(tfHarga, lblErrorHarga, "Harga wajib diisi.");
-            isValid = false;
-        }
-        if (teksStok.isEmpty()) {
-            setErrorField(tfStok, lblErrorStok, "Stok wajib diisi.");
-            isValid = false;
-        }
-        
-        if (expired == null) {
-            setErrorField(dpExpired, lblErrorExpired, "Tanggal kedaluwarsa wajib dipilih.");
-            isValid = false;
-        } else if (!expired.isAfter(LocalDate.now())) {
-            setErrorField(dpExpired, lblErrorExpired, "Produk sudah/akan kedaluwarsa hari ini, tidak dapat ditambahkan.");
-            isValid = false;
-        }
-        
-        if (lokasi == null) {
-            setErrorField(cbLokasiRak, lblErrorLokasi, "Silakan pilih lokasi rak.");
-            isValid = false;
-        }
-
-        if (khusus1.isEmpty()) {
-            setErrorField(tfKhusus1, lblErrorKhusus1, "Kolom ini wajib diisi.");
-            isValid = false;
-        }
-        if (!rbAlkes.isSelected() && khusus2.isEmpty()) {
-            setErrorField(tfKhusus2, lblErrorKhusus2, "Kolom ini wajib diisi.");
-            isValid = false;
-        }
-        
-        if (!isValid) {
+        if (!validasiFormProduk()) {
             DialogHelper.tampilkanAlert(AlertType.WARNING, "Validasi Gagal",
                     "Data Produk Belum Lengkap",
                     "Periksa kembali kolom yang ditandai warna merah sebelum menyimpan.");
@@ -209,60 +171,74 @@ public class DashboardController {
         }
         
         try {
-            double harga = Double.parseDouble(teksHarga);
-            int stok = Integer.parseInt(teksStok);
-
-            if (harga <= 0) {
-                throw new IllegalArgumentException("Harga harus lebih dari 0.");
-            }
-            if (stok < 0) {
-                throw new IllegalArgumentException("Stok tidak boleh negatif.");
-            }
-            
-            ProdukFarmasi produkBaru;
-            if (rbObat.isSelected()) {
-                produkBaru = new Obat(id, nama, harga, stok, expired.toString(), khusus1, khusus2);
-            } else if (rbAlkes.isSelected()) {
-                produkBaru = new AlatKesehatan(id, nama, harga, stok, expired.toString(), khusus1);
-            } else {
-                produkBaru = new Kosmetik(id, nama, harga, stok, expired.toString(), khusus1, khusus2);
-            }
-            
-            produkBaru.setLokasiRak(lokasi);
-            produkBaru.setCatatan(taCatatan.getText().trim());
-            produkBaru.setPerluResep(chkPerluResep.isSelected());
-
+            ProdukFarmasi produkBaru = buatProdukDariForm();
             apotek.tambahProduk(produkBaru);
+            String nama = produkBaru.getNamaProduk();
+            
             resetFormProduk();
             refreshSemuaTampilan();
-            
             lblStatusBar.setText("Produk \"" + nama + "\" berhasil ditambahkan.");
             DialogHelper.tampilkanAlert(AlertType.INFORMATION, "Berhasil",
                     "Produk \"" + nama + "\" berhasil ditambahkan ke " + apotek.getNamaApotek() + ".");
-            
         } catch (NumberFormatException e) {
-            setErrorField(tfHarga, lblErrorHarga, "Harga/stok harus berupa angka.");
-            setErrorField(tfStok, lblErrorStok, "Stok harus berupa angka bulat.");
-            DialogHelper.tampilkanAlert(AlertType.ERROR, "Kesalahan Tipe Data",
+            setErrorField(tfHarga, lblErrorHarga, PESAN_HARGA_ANGKA);
+            setErrorField(tfStok, lblErrorStok, PESAN_STOK_ANGKA);
+            DialogHelper.tampilkanAlert(AlertType.ERROR, JUDUL_TIPE_DATA,
                     "NumberFormatException Terdeteksi",
                     "Kolom Harga hanya boleh angka, dan Stok hanya boleh angka bulat.");
-            
         } catch (IllegalArgumentException e) {
-            if (e.getMessage().startsWith("Harga")) {
-                setErrorField(tfHarga, lblErrorHarga, e.getMessage());
-            } else {
-                setErrorField(tfStok, lblErrorStok, e.getMessage());
-            }
-            DialogHelper.tampilkanAlert(AlertType.ERROR, "Aturan Bisnis Dilanggar",
-                    "Nilai Di Luar Rentang", e.getMessage());
-            
-        } catch (Exception e) {    
-            DialogHelper.tampilkanAlert(AlertType.ERROR, "Kesalahan Sistem",
-                    "Gagal Menambahkan Produk", e.getMessage());
-            e.printStackTrace();
+            lblStatusBar.setText("Gagal: " + e.getMessage());
+            DialogHelper.tampilkanAlert(AlertType.ERROR, JUDUL_ATURAN_BISNIS,
+                    "Data Tidak Memenuhi Ketentuan", e.getMessage());
         }
     }
-     
+    
+    private boolean validasiFormProduk() {
+        boolean valid = periksaWajibIsi(tfIdProduk, lblErrorId, "ID produk wajib diisi.");
+        valid &= periksaWajibIsi(tfNamaProduk, lblErrorNama, "Nama produk wajib diisi.");
+        valid &= periksaWajibIsi(tfHarga, lblErrorHarga, "Harga wajib diisi.");
+        valid &= periksaWajibIsi(tfStok, lblErrorStok, "Stok wajib diisi.");
+        
+        if (dpExpired.getValue() == null) {
+            setErrorField(dpExpired, lblErrorExpired, "Tanggal kedaluwarsa wajib dipilih.");
+            valid = false;
+        }
+        if (cbLokasiRak.getValue() == null) {
+            setErrorField(cbLokasiRak, lblErrorLokasi, "Silakan pilih lokasi rak.");
+            valid = false;
+        }
+        
+        valid &= periksaWajibIsi(tfKhusus1, lblErrorKhusus1, PESAN_WAJIB_DIISI);
+        if (!rbAlkes.isSelected()) {
+            valid &= periksaWajibIsi(tfKhusus2, lblErrorKhusus2, PESAN_WAJIB_DIISI);
+        }
+        return valid;
+    }
+    
+    private ProdukFarmasi buatProdukDariForm() {
+        String id = tfIdProduk.getText().trim().toUpperCase();
+        String nama = tfNamaProduk.getText().trim();
+        double harga = Double.parseDouble(tfHarga.getText().trim());
+        int stok = Integer.parseInt(tfStok.getText().trim());
+        String expired = dpExpired.getValue().toString();
+        String khusus1 = tfKhusus1.getText().trim();
+        String khusus2 = tfKhusus2.getText().trim();
+        
+        ProdukFarmasi produk;
+        if (rbObat.isSelected()) {
+            produk = new Obat(id, nama, harga, stok, expired, khusus1, khusus2);
+        } else if (rbAlkes.isSelected()) {
+            produk = new AlatKesehatan(id, nama, harga, stok, expired, khusus1);
+        } else {
+            produk = new Kosmetik(id, nama, harga, stok, expired, khusus1, khusus2);
+        }
+        
+        produk.setLokasiRak(cbLokasiRak.getValue());
+        produk.setCatatan(taCatatan.getText().trim());
+        produk.setPerluResep(chkPerluResep.isSelected());
+        return produk;
+    }
+    
     @FXML
     private void handleLiveSearch(KeyEvent event) {
         muatListProduk(tfCariProduk.getText());
@@ -310,63 +286,10 @@ public class DashboardController {
     }
     
     @FXML
-    private void handleRestockCepat(ActionEvent event) {
-        try {
-            ProdukFarmasi terpilih = getProdukTerpilih();
-            if (terpilih == null) {
-                DialogHelper.tampilkanAlert(AlertType.WARNING, "Belum Dipilih",
-                        "Pilih produk pada daftar terlebih dahulu sebelum restock.");
-                return;
-            }
-            
-            if (cacheSupplier.isEmpty()) {
-                DialogHelper.tampilkanAlert(AlertType.WARNING, "Supplier Kosong",
-                        "Belum ada supplier. Daftarkan supplier di tab Manajemen Supplier.");
-                return;
-            }
-            
-            List<String> opsiSupplier = new ArrayList<>();
-            for (Supplier s : cacheSupplier) {
-                opsiSupplier.add(s.getIdSupplier() + " - " + s.getNamaSupplier());
-            }
-
-            Optional<String> pilihanSupplier = DialogHelper.tampilkanPilihan(
-                    "Restock Cepat", "Produk: " + terpilih.getNamaProduk(),
-                    "Pilih supplier:", opsiSupplier.get(0), opsiSupplier);
-            if (pilihanSupplier.isEmpty()) {
-                lblStatusBar.setText("Restock dibatalkan.");
-                return;
-            }
-            
-            Optional<String> inputJumlah = DialogHelper.tampilkanInputTeks(
-                    "Restock Cepat", "Produk: " + terpilih.getNamaProduk(),
-                    "Jumlah barang masuk:", "10");
-            if (inputJumlah.isEmpty()) {
-                lblStatusBar.setText("Restock dibatalkan.");
-                return;
-            }
-
-            int jumlah = Integer.parseInt(inputJumlah.get().trim());
-            if (jumlah <= 0) {
-                throw new IllegalArgumentException("Jumlah restock harus lebih dari 0.");
-            }
-            
-            Supplier supplier = cacheSupplier.get(opsiSupplier.indexOf(pilihanSupplier.get()));
-            jalankanRestock(supplier, terpilih, jumlah);
-
-        } catch (NumberFormatException e) {
-            DialogHelper.tampilkanAlert(AlertType.ERROR, "Kesalahan Tipe Data",
-                    "Jumlah restock harus berupa angka bulat.");
-        } catch (IllegalArgumentException e) {
-            DialogHelper.tampilkanAlert(AlertType.WARNING, "Input Tidak Valid", e.getMessage());
-        }
-    }
-    
-    @FXML
     private void handleHapusProduk(ActionEvent event) {
         int idxList = lvProduk.getSelectionModel().getSelectedIndex();
         if (idxList < 0) {
-            DialogHelper.tampilkanAlert(AlertType.WARNING, "Belum Dipilih",
+            DialogHelper.tampilkanAlert(AlertType.WARNING, JUDUL_BELUM_DIPILIH,
                     "Pilih produk yang ingin dihapus dari daftar terlebih dahulu.");
             return;
         }
@@ -379,7 +302,7 @@ public class DashboardController {
                 "Hapus Produk: " + target.getNamaProduk(),
                 "Apakah Anda yakin ingin menghapus produk ini secara permanen?");
         
-        if (setuju) {
+         if (setuju) {
             try {
                 apotek.hapusProduk(idxAsli);
                 refreshSemuaTampilan();
@@ -395,79 +318,96 @@ public class DashboardController {
     }
     
      @FXML
-    private void handleAksiSupplier(ActionEvent event) {
-        Button sumber = (Button) event.getSource();
-        if ("btnResetSupplier".equals(sumber.getId())) {
-            resetFormSupplier();
-            lblStatusBar.setText("Form supplier dibersihkan.");
-            return;
-        }
-
+    private void handleDaftarSupplier(ActionEvent event) {
         bersihkanErrorSupplier();
-        boolean isValid = true;
-
-        String id = tfIdSupplier.getText().trim().toUpperCase();
-        String nama = tfNamaSupplier.getText().trim();
-        String kontak = tfKontak.getText().trim();
         
-        if (id.isEmpty()) {
-            setErrorField(tfIdSupplier, lblErrorIdSupplier, "ID supplier wajib diisi.");
-            isValid = false;
-        } else if (!id.matches("S\\d{2,3}")) {
-            setErrorField(tfIdSupplier, lblErrorIdSupplier, "Format ID: huruf S + 2-3 angka (contoh: S03).");
-            isValid = false;
-        } else if (apotek.isIdSupplierTerdaftar(id)) {
-            setErrorField(tfIdSupplier, lblErrorIdSupplier, "ID " + id + " sudah terdaftar (duplikasi ditolak).");
-            isValid = false;
-        }
-        
-        if (nama.isEmpty()) {
-            setErrorField(tfNamaSupplier, lblErrorNamaSupplier, "Nama supplier wajib diisi.");
-            isValid = false;
-        } else if (nama.length() < 3) {
-            setErrorField(tfNamaSupplier, lblErrorNamaSupplier, "Nama supplier minimal 3 karakter.");
-            isValid = false;
-        }
-        
-        if (kontak.isEmpty()) {
-            setErrorField(tfKontak, lblErrorKontak, "No. kontak wajib diisi.");
-            isValid = false;
-        } else if (!kontak.matches("\\+?[0-9\\-]{7,15}")) {
-            setErrorField(tfKontak, lblErrorKontak, "Format kontak tidak valid (7-15 digit, contoh: 0721-445566).");
-            isValid = false;
-        }
-        
-        if (!chkVerifikasi.isSelected()) {
-            lblErrorVerifikasi.setText("Centang untuk menyatakan data sudah diverifikasi.");
-            isValid = false;
-        }
-
-        if (!isValid) {
+        if (!validasiFormSupplier()) {
             DialogHelper.tampilkanAlert(AlertType.WARNING, "Validasi Supplier Gagal",
                     "Periksa kembali kolom ID, Nama, Kontak, dan centang verifikasi.");
             return;
         }
         
         try {
+            String id = tfIdSupplier.getText().trim().toUpperCase();
+            String nama = tfNamaSupplier.getText().trim();
+            String kontak = tfKontak.getText().trim();
+            
             apotek.tambahSupplier(new Supplier(id, nama, kontak));
             resetFormSupplier();
             refreshSemuaTampilan();
             lblStatusBar.setText("Supplier baru terdaftar: " + nama + " (" + id + ")");
             DialogHelper.tampilkanAlert(AlertType.INFORMATION, "Pendaftaran Sukses",
                     "Supplier " + nama + " berhasil didaftarkan.");
-        } catch (Exception e) {
-            DialogHelper.tampilkanAlert(AlertType.ERROR, "Kesalahan Sistem",
+        } catch (IllegalArgumentException e) {
+            lblStatusBar.setText("Gagal: " + e.getMessage());
+            DialogHelper.tampilkanAlert(AlertType.ERROR, JUDUL_ATURAN_BISNIS,
                     "Gagal Mendaftarkan Supplier", e.getMessage());
-            e.printStackTrace();
         }
     }
     
-     @FXML
+    @FXML
+    private void handleResetSupplier(ActionEvent event) {
+        resetFormSupplier();
+        lblStatusBar.setText("Form supplier dibersihkan.");
+    }
+    
+    private boolean validasiFormSupplier() {
+        boolean valid = periksaWajibIsi(tfIdSupplier, lblErrorIdSupplier, "ID supplier wajib diisi.");
+        valid &= periksaWajibIsi(tfNamaSupplier, lblErrorNamaSupplier, "Nama supplier wajib diisi.");
+        valid &= periksaWajibIsi(tfKontak, lblErrorKontak, "No. kontak wajib diisi.");
+        if (!chkVerifikasi.isSelected()) {
+            lblErrorVerifikasi.setText("Centang untuk menyatakan data sudah diverifikasi.");
+            valid = false;
+        }
+        return valid;
+    }
+    
+    @FXML
+    private void handleRestockCepat(ActionEvent event) {
+        ProdukFarmasi terpilih = getProdukTerpilih();
+        if (terpilih == null) {
+            DialogHelper.tampilkanAlert(AlertType.WARNING, JUDUL_BELUM_DIPILIH,
+                    "Pilih produk pada daftar terlebih dahulu sebelum restock.");
+            return;
+        }
+        
+        if (cacheSupplier.isEmpty()) {
+            DialogHelper.tampilkanAlert(AlertType.WARNING, "Supplier Kosong",
+                    "Belum ada supplier. Daftarkan supplier di tab Manajemen Supplier.");
+            return;
+        }
+        
+        List<String> opsiSupplier = buatOpsiSupplier();
+        Optional<String> pilihanSupplier = DialogHelper.tampilkanPilihan(
+                JUDUL_RESTOCK_CEPAT, "Produk: " + terpilih.getNamaProduk(),
+                "Pilih supplier:", opsiSupplier.get(0), opsiSupplier);
+        if (pilihanSupplier.isEmpty()) {
+            lblStatusBar.setText("Restock dibatalkan.");
+            return;
+        }
+        
+        Optional<String> inputJumlah = DialogHelper.tampilkanInputTeks(
+                JUDUL_RESTOCK_CEPAT, "Produk: " + terpilih.getNamaProduk(),
+                "Jumlah barang masuk:", "10");
+        if (inputJumlah.isEmpty()) {
+            lblStatusBar.setText("Restock dibatalkan.");
+            return;
+        }
+        
+        try {
+            int jumlah = Integer.parseInt(inputJumlah.get().trim());
+            Supplier supplier = cacheSupplier.get(opsiSupplier.indexOf(pilihanSupplier.get()));
+            jalankanRestock(supplier, terpilih, jumlah);
+        } catch (NumberFormatException e) {
+            DialogHelper.tampilkanAlert(AlertType.ERROR, JUDUL_TIPE_DATA, PESAN_JUMLAH_ANGKA);
+        } catch (IllegalArgumentException e) {
+            DialogHelper.tampilkanAlert(AlertType.WARNING, "Input Tidak Valid", e.getMessage());
+        }
+    }
+    
+    @FXML
     private void handleProsesRestock(ActionEvent event) {
-        lblErrorRestock.setText("");
-        cbSupplierRestock.setStyle("");
-        cbProdukRestock.setStyle("");
-        tfJumlahRestock.setStyle("");
+        bersihkanErrorRestock();
 
         int idxSupplier = cbSupplierRestock.getSelectionModel().getSelectedIndex();
         int idxProduk = cbProdukRestock.getSelectionModel().getSelectedIndex();
@@ -491,40 +431,38 @@ public class DashboardController {
         
         try {
             int jumlah = Integer.parseInt(teksJumlah);
-            if (jumlah <= 0) {
-                throw new IllegalArgumentException("Jumlah restock harus lebih dari 0.");
-            }
-            Supplier supplier = cacheSupplier.get(idxSupplier);
-            ProdukFarmasi produk = apotek.getProdukByIndex(idxProduk);
-            jalankanRestock(supplier, produk, jumlah);
+            jalankanRestock(cacheSupplier.get(idxSupplier), apotek.getProdukByIndex(idxProduk), jumlah);
             tfJumlahRestock.clear();
         } catch (NumberFormatException e) {
             tfJumlahRestock.setStyle(STYLE_ERROR_BORDER);
-            lblErrorRestock.setText("Jumlah harus berupa angka bulat.");
-            DialogHelper.tampilkanAlert(AlertType.ERROR, "Kesalahan Tipe Data",
+            lblErrorRestock.setText(PESAN_JUMLAH_ANGKA);
+            DialogHelper.tampilkanAlert(AlertType.ERROR, JUDUL_TIPE_DATA,
                     "Jumlah restock hanya boleh diisi angka bulat.");
         } catch (IllegalArgumentException e) {
             tfJumlahRestock.setStyle(STYLE_ERROR_BORDER);
             lblErrorRestock.setText(e.getMessage());
-            DialogHelper.tampilkanAlert(AlertType.WARNING, "Aturan Bisnis Dilanggar", e.getMessage());
-        } catch (Exception e) {
-            DialogHelper.tampilkanAlert(AlertType.ERROR, "Kesalahan Sistem",
-                    "Gagal Memproses Restock", e.getMessage());
-            e.printStackTrace();
+            DialogHelper.tampilkanAlert(AlertType.WARNING, JUDUL_ATURAN_BISNIS, e.getMessage());
         }
     }
     
     @FXML
     private void handleMuatLog(ActionEvent event) {
-        taLogRestock.setText(apotek.getLogRestockTeks());
-        lblStatusBar.setText("File log_restock.txt berhasil dimuat ulang.");
+        muatLogRestock();
+        lblStatusBar.setText("File " + Apotek.NAMA_FILE_LOG + " berhasil dimuat ulang.");
     }
     
     private void jalankanRestock(Supplier supplier, ProdukFarmasi produk, int jumlah) {
-        String nota = ProsesRestock.eksekusiRestockGUI(supplier, produk, jumlah);
-        refreshSemuaTampilan();
-        lblStatusBar.setText("Restock " + produk.getNamaProduk() + " +" + jumlah + " dari " + supplier.getNamaSupplier() + ".");
-        DialogHelper.tampilkanAlert(AlertType.INFORMATION, "Nota Restock", "Restock Berhasil", nota);
+        try {
+            String nota = apotek.prosesRestock(supplier, produk, jumlah);
+            refreshSemuaTampilan();
+            lblStatusBar.setText("Restock " + produk.getNamaProduk() + " +" + jumlah + " dari " + supplier.getNamaSupplier() + ".");
+            DialogHelper.tampilkanAlert(AlertType.INFORMATION, "Nota Restock", "Restock Berhasil", nota);
+        } catch (IOException e) {
+            refreshSemuaTampilan();
+            DialogHelper.tampilkanAlert(AlertType.ERROR, JUDUL_KESALAHAN_FILE,
+                    "Riwayat Restock Gagal Dicatat",
+                    "Stok sudah diperbarui, tetapi log gagal ditulis ke " + Apotek.NAMA_FILE_LOG + ": " + e.getMessage());
+        }
     }
     
     @FXML
@@ -534,23 +472,23 @@ public class DashboardController {
                 "Masukkan nama apotek baru:", apotek.getNamaApotek());
 
         hasil.ifPresent(namaBaru -> {
-            if (namaBaru.trim().length() < 3) {
-                DialogHelper.tampilkanAlert(AlertType.WARNING, "Nama Terlalu Pendek",
-                        "Nama apotek minimal 3 karakter.");
-            } else {
-                apotek.setNamaApotek(namaBaru.trim());
+            try {
+                apotek.setNamaApotek(namaBaru);
                 lblJudulApotek.setText(apotek.getNamaApotek().toUpperCase());
-                lblStatusBar.setText("Nama apotek diubah menjadi: " + namaBaru.trim());
+                lblStatusBar.setText("Nama apotek diubah menjadi: " + apotek.getNamaApotek());
+            } catch (IllegalArgumentException e) {
+                DialogHelper.tampilkanAlert(AlertType.WARNING, "Nama Tidak Valid", e.getMessage());
             }
         });
     }
     
     @FXML
     private void handleSimpanData(ActionEvent event) {
-        apotek.simpanDataKeFile();
-        lblStatusBar.setText("Data apotek berhasil disimpan ke data_apotek.dat.");
-        DialogHelper.tampilkanAlert(AlertType.INFORMATION, "Penyimpanan Berhasil",
-                "Seluruh data produk dan supplier telah diserialisasi ke data_apotek.dat.");
+        if (simpanData()) {
+            lblStatusBar.setText("Data apotek berhasil disimpan ke " + Apotek.NAMA_FILE_DATA + ".");
+            DialogHelper.tampilkanAlert(AlertType.INFORMATION, "Penyimpanan Berhasil",
+                    "Seluruh data produk dan supplier telah diserialisasi ke " + Apotek.NAMA_FILE_DATA + ".");
+        }
     }
 
     @FXML
@@ -558,9 +496,28 @@ public class DashboardController {
         boolean setuju = DialogHelper.tampilkanKonfirmasi(
                 "Konfirmasi Logout", "Keluar dari Dashboard",
                 "Data akan disimpan otomatis sebelum kembali ke halaman Login. Lanjutkan?");
-        if (setuju && onLogoutCallback != null) {
-            apotek.simpanDataKeFile();
+        if (setuju && simpanData() && onLogoutCallback != null) {
             onLogoutCallback.run();
+        }
+    }
+    
+    private boolean simpanData() {
+        try {
+            apotek.simpanDataKeFile();
+            return true;
+        } catch (IOException e) {
+            DialogHelper.tampilkanAlert(AlertType.ERROR, JUDUL_KESALAHAN_FILE,
+                    "Gagal Menyimpan Data", e.getMessage());
+            return false;
+        }
+    }
+    
+    private void muatLogRestock() {
+        try {
+            taLogRestock.setText(apotek.getLogRestockTeks());
+        } catch (IOException e) {
+            DialogHelper.tampilkanAlert(AlertType.ERROR, JUDUL_KESALAHAN_FILE,
+                    "Gagal Membaca Log Restock", e.getMessage());
         }
     }
     
@@ -571,21 +528,28 @@ public class DashboardController {
         cacheSupplier.addAll(apotek.getDaftarSupplier());
 
         lvSupplier.getItems().clear();
-        cbSupplierRestock.getItems().clear();
         for (Supplier s : cacheSupplier) {
             lvSupplier.getItems().add(s.getIdSupplier() + " - " + s.getNamaSupplier() + " (" + s.getNoKontak() + ")");
-            cbSupplierRestock.getItems().add(s.getIdSupplier() + " - " + s.getNamaSupplier());
         }
+        cbSupplierRestock.getItems().setAll(buatOpsiSupplier());
 
         cbProdukRestock.getItems().clear();
         for (ProdukFarmasi p : apotek.getDaftarProduk()) {
             cbProdukRestock.getItems().add(p.getIdProduk() + " - " + p.getNamaProduk() + " (stok " + p.getStok() + ")");
         }
         
-        taLogRestock.setText(apotek.getLogRestockTeks());
+        muatLogRestock();
         lblStatistik.setText("Produk: " + apotek.getJumlahProduk()
                 + " | Total Stok: " + apotek.getTotalStok()
                 + " | Supplier: " + apotek.getJumlahSupplier());
+    }
+     
+    private List<String> buatOpsiSupplier() {
+        List<String> opsi = new ArrayList<>();
+        for (Supplier s : cacheSupplier) {
+            opsi.add(s.getIdSupplier() + " - " + s.getNamaSupplier());
+        }
+        return opsi;
     }
      
     private void muatListProduk(String filter) {
@@ -593,7 +557,7 @@ public class DashboardController {
         indeksTampil.clear();
 
         String kunci = (filter == null) ? "" : filter.trim().toLowerCase();
-        ArrayList<ProdukFarmasi> semua = apotek.getDaftarProduk();
+        List<ProdukFarmasi> semua = apotek.getDaftarProduk();
 
         for (int i = 0; i < semua.size(); i++) {
             ProdukFarmasi p = semua.get(i);
@@ -603,6 +567,14 @@ public class DashboardController {
                 indeksTampil.add(i);
             }
         }
+    }
+    
+     private boolean periksaWajibIsi(TextInputControl field, Label labelError, String pesan) {
+        if (field.getText().trim().isEmpty()) {
+            setErrorField(field, labelError, pesan);
+            return false;
+        }
+        return true;
     }
     
     private ProdukFarmasi getProdukTerpilih() {
@@ -619,14 +591,14 @@ public class DashboardController {
     }
     
     private void bersihkanErrorProduk() {
-        tfIdProduk.setStyle("");      lblErrorId.setText("");
-        tfNamaProduk.setStyle("");    lblErrorNama.setText("");
-        tfHarga.setStyle("");         lblErrorHarga.setText("");
-        tfStok.setStyle("");          lblErrorStok.setText("");
-        dpExpired.setStyle("");       lblErrorExpired.setText("");
-        cbLokasiRak.setStyle("");     lblErrorLokasi.setText("");
-        tfKhusus1.setStyle("");       lblErrorKhusus1.setText("");
-        tfKhusus2.setStyle("");       lblErrorKhusus2.setText("");
+         tfIdProduk.setStyle(STYLE_NORMAL);      lblErrorId.setText("");
+        tfNamaProduk.setStyle(STYLE_NORMAL);    lblErrorNama.setText("");
+        tfHarga.setStyle(STYLE_NORMAL);         lblErrorHarga.setText("");
+        tfStok.setStyle(STYLE_NORMAL);          lblErrorStok.setText("");
+        dpExpired.setStyle(STYLE_NORMAL);       lblErrorExpired.setText("");
+        cbLokasiRak.setStyle(STYLE_NORMAL);     lblErrorLokasi.setText("");
+        tfKhusus1.setStyle(STYLE_NORMAL);       lblErrorKhusus1.setText("");
+        tfKhusus2.setStyle(STYLE_NORMAL);       lblErrorKhusus2.setText("");
     }
     
     private void resetFormProduk() {
@@ -641,15 +613,22 @@ public class DashboardController {
         taCatatan.clear();
         chkPerluResep.setSelected(false);
         rbObat.setSelected(true);
-        handlePilihJenis(null);
+        perbaruiFormJenis();
         bersihkanErrorProduk();
     }
 
     private void bersihkanErrorSupplier() {
-        tfIdSupplier.setStyle("");    lblErrorIdSupplier.setText("");
-        tfNamaSupplier.setStyle("");  lblErrorNamaSupplier.setText("");
-        tfKontak.setStyle("");        lblErrorKontak.setText("");
+        tfIdSupplier.setStyle(STYLE_NORMAL);    lblErrorIdSupplier.setText("");
+        tfNamaSupplier.setStyle(STYLE_NORMAL);  lblErrorNamaSupplier.setText("");
+        tfKontak.setStyle(STYLE_NORMAL);        lblErrorKontak.setText("");
         lblErrorVerifikasi.setText("");
+    }
+    
+    private void bersihkanErrorRestock() {
+        lblErrorRestock.setText("");
+        cbSupplierRestock.setStyle(STYLE_NORMAL);
+        cbProdukRestock.setStyle(STYLE_NORMAL);
+        tfJumlahRestock.setStyle(STYLE_NORMAL);
     }
     
     private void resetFormSupplier() {

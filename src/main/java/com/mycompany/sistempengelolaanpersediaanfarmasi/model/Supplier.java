@@ -7,6 +7,7 @@ package com.mycompany.sistempengelolaanpersediaanfarmasi.model;
 import java.io.Serializable;
 
 /**
+ * Entitas supplier. Seluruh aturan validasi supplier ditegakkan di konstruktor (Single Source of Truth).
  *
  * @author Talitha Reva Nabila
  */
@@ -21,6 +22,14 @@ public class Supplier implements Serializable {
     private String namaSupplier;
     private String noKontak;
     
+    /**
+     * Membuat supplier baru.
+     *
+     * @param idSupplier   ID supplier, huruf S + 2-3 angka (contoh: S03)
+     * @param namaSupplier nama supplier, minimal {@value #PANJANG_MINIMAL_NAMA} karakter
+     * @param noKontak     nomor kontak, 7-15 digit (boleh diawali + dan memakai tanda hubung)
+     * @throws IllegalArgumentException jika ada data yang melanggar aturan validasi
+     */
     public Supplier(String idSupplier, String namaSupplier, String noKontak) {
         if (idSupplier == null || !idSupplier.trim().matches(POLA_ID)) {
             throw new IllegalArgumentException("ID supplier harus berformat huruf S + 2-3 angka (contoh: S03).");
@@ -34,9 +43,9 @@ public class Supplier implements Serializable {
             throw new IllegalArgumentException("Format kontak tidak valid (7-15 digit, contoh: 0721-445566).");
         }
         
-        this.idSupplier = idSupplier;
-        this.namaSupplier = namaSupplier;
-        this.noKontak = noKontak;
+        this.idSupplier = idSupplier.trim();
+        this.namaSupplier = namaSupplier.trim();
+        this.noKontak = noKontak.trim();
     }
     
     public String getIdSupplier() {

@@ -9,7 +9,7 @@
 <BorderPane prefWidth="1020" prefHeight="700"
             xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.mycompany.sistempengelolaanpersediaanfarmasi.DashboardController">
+            fx:controller="com.mycompany.sistempengelolaanpersediaanfarmasi.controller.DashboardController">
 
     <fx:define>
         <ToggleGroup fx:id="tgJenisProduk"/>
@@ -28,7 +28,8 @@
             <Button fx:id="btnUbahNamaApotek" text="Ubah Nama Apotek"
                     onAction="#handleUbahNamaApotek"
                     style="-fx-background-color: #0284c7; -fx-text-fill: white;"/>
-            <Button fx:id="btnSimpanData" text="Simpan (.dat)"
+            <!-- [M15-UBAH 3.a.iii] teks tombol "Simpan (.dat)" -> "Simpan (Ctrl+S)" -->
+            <Button fx:id="btnSimpanData" text="Simpan (Ctrl+S)"
                     onAction="#handleSimpanData"
                     style="-fx-background-color: #16a34a; -fx-text-fill: white; -fx-font-weight: bold;"/>
             <Button fx:id="btnLogout" text="Logout"
@@ -135,11 +136,13 @@
                             <CheckBox fx:id="chkPerluResep" text="Produk memerlukan resep dokter"/>
 
                             <HBox spacing="10">
+                                <!-- [M15-UBAH 3.c.i] onAction #handleAksiProduk -> #handleTambahProduk -->
                                 <Button fx:id="btnTambahProduk" text="Tambah Produk"
-                                        onAction="#handleAksiProduk"
+                                        onAction="#handleTambahProduk"
                                         style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                                <!-- [M15-UBAH 3.c.i] onAction #handleAksiProduk -> #handleResetProduk -->
                                 <Button fx:id="btnResetProduk" text="Reset Form"
-                                        onAction="#handleAksiProduk"
+                                        onAction="#handleResetProduk"
                                         style="-fx-background-color: #e2e8f0; -fx-text-fill: #1e293b;"/>
                             </HBox>
                         </VBox>
@@ -200,11 +203,13 @@
                                style="-fx-text-fill: #dc2626; -fx-font-size: 11px;"/>
 
                         <HBox spacing="10">
+                            <!-- [M15-UBAH 3.c.i] onAction #handleAksiSupplier -> #handleDaftarSupplier -->
                             <Button fx:id="btnDaftarSupplier" text="Daftarkan Supplier"
-                                    onAction="#handleAksiSupplier"
+                                    onAction="#handleDaftarSupplier"
                                     style="-fx-background-color: #16a34a; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                            <!-- [M15-UBAH 3.c.i] onAction #handleAksiSupplier -> #handleResetSupplier -->
                             <Button fx:id="btnResetSupplier" text="Reset"
-                                    onAction="#handleAksiSupplier"/>
+                                    onAction="#handleResetSupplier"/>
                         </HBox>
                     </VBox>
 

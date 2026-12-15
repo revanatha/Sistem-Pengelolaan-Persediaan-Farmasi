@@ -7,8 +7,10 @@ package com.mycompany.sistempengelolaanpersediaanfarmasi.model;
 import java.io.*;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Scanner;
 
 /**
@@ -16,18 +18,34 @@ import java.util.Scanner;
  * @author Talitha Reva Nabila
  */
 public class Apotek {
+    public static final String NAMA_FILE_DATA = "data_apotek.dat";
+    public static final String NAMA_FILE_LOG = "log_restock.txt";
+    public static final int PANJANG_MINIMAL_NAMA_APOTEK = 3;
+    private static final String NAMA_RAK_UTAMA = "Rak Penyimpanan";
+    private static final int KAPASITAS_RAK_UTAMA = 1000;
+    private static final String PESAN_LOG_KOSONG = "Belum ada log aktivitas restock apotek.";
+    
     private String namaApotek;
     private RakPenyimpanan rakUtama;
     
     private ArrayList<ProdukFarmasi> daftarProduk;
     private HashMap<String, Supplier> dataSupplier;
     
+    private final String fileData;
+    private final String fileLog;
+    
     public Apotek(String namaApotek) {
+        this(namaApotek, NAMA_FILE_DATA, NAMA_FILE_LOG);
+    }
+    
+    public Apotek(String namaApotek, String fileData, String fileLog) {
         this.namaApotek = namaApotek;
-        this.rakUtama = new RakPenyimpanan("Rak Penyimpanan", 1000);
+        this.rakUtama = new RakPenyimpanan(NAMA_RAK_UTAMA, KAPASITAS_RAK_UTAMA);
         
         this.daftarProduk = new ArrayList<>();
         this.dataSupplier = new HashMap<>();
+        this.fileData = fileData;
+        this.fileLog = fileLog;
     }
     
     public void inisialisasiSistem() {
@@ -36,6 +54,9 @@ public class Apotek {
     }
     
     public void tambahProduk(ProdukFarmasi produk) {
+        if (isIdProdukTerdaftar(produk.getIdProduk())) {
+            throw new IllegalArgumentException("ID " + produk.getIdProduk() + " sudah terdaftar (duplikasi ditolak).");
+        }
         daftarProduk.add(produk);
     }
     
@@ -59,27 +80,25 @@ public class Apotek {
             }
             System.out.println();
         }
-        System.out.println("Total Produk Farmasi yang Terdaftar: " + ProdukFarmasi.totalProdukDitambahkan);
+        System.out.println("Total Produk Farmasi yang Terdaftar: " + daftarProduk.size());
     }
     
     public void cariProduk(String namaProduk) throws ProdukTidakDitemukanException {
         System.out.println("Mencari produk berdasarkan nama: " + namaProduk);
-        boolean ditemukan = false;
-        for (ProdukFarmasi p : daftarProduk) {
-            if (p.getNamaProduk().equalsIgnoreCase(namaProduk)) {
-                p.tampilkanInfo();
-                ditemukan = true;
-                break;
-            }
-        }
-        if (!ditemukan) {
-            throw new ProdukTidakDitemukanException("Gagal: Produk '" + namaProduk + "' tidak ditemukan.");
-        }
+        cariProdukObjek(namaProduk).tampilkanInfo();
     }
     
+    /**
+     * Mendaftarkan supplier baru.
+     *
+     * @param supplier supplier yang akan didaftarkan
+     * @throws IllegalArgumentException jika ID supplier sudah terdaftar
+     */
     public void tambahSupplier(Supplier supplier) {
+         if (isIdSupplierTerdaftar(supplier.getIdSupplier())) {
+            throw new IllegalArgumentException("ID " + supplier.getIdSupplier() + " sudah terdaftar (duplikasi ditolak).");
+        }
         dataSupplier.put(supplier.getIdSupplier(), supplier);
-        System.out.println("Sukses! Supplier " + supplier.getNamaSupplier() + " berhasil terdaftar.");
     }
 
     public void cariSupplier(String idSupplier) {
@@ -118,8 +137,11 @@ public class Apotek {
         return dataSupplier.size();
     }
     
+    /**
+     * @return seluruh supplier sebagai koleksi read-only
+     */
     public Collection<Supplier> getSemuaSupplier() {
-        return dataSupplier.values();
+        return Collections.unmodifiableCollection(dataSupplier.values());
     }
 
     public int getTotalStok() {
@@ -159,82 +181,76 @@ public class Apotek {
         return sb.toString();
     }
     
+    /**
+     * Membaca seluruh isi file log restock.
+     *
+     * @return isi log, atau pesan informasi jika file log belum ada
+     * @throws IOException jika file log ada tetapi gagal dibaca
+    */
     public String getLogRestockTeks() {
-        File fileLog = new File("log_restock.txt");
-        if (!fileLog.exists()) {
-            return "Belum ada log aktivitas restock apotek.";
+        File berkasLog = new File(fileLog);
+        if (!berkasLog.exists()) {
+            return PESAN_LOG_KOSONG;
         }
         StringBuilder sb = new StringBuilder();
-        try (Scanner mesinBaca = new Scanner(fileLog)) {
+        try (Scanner mesinBaca = new Scanner(berkasLog)) {
             while (mesinBaca.hasNextLine()) {
                 sb.append(mesinBaca.nextLine()).append("\n");
             }
-        } catch (FileNotFoundException e) {
-            return "Gagal membuka file log: " + e.getMessage();
         }
         return sb.toString();
     }
     
+    /**
+     * Menyimpan seluruh produk dan supplier ke file .dat (serialisasi).
+     *
+     * @throws IOException jika file gagal ditulis
+     */
     public void simpanDataKeFile() {
-        try {
-            FileOutputStream fileKeluar = new FileOutputStream("data_apotek.dat");
-            ObjectOutputStream mesinPembeku = new ObjectOutputStream(fileKeluar);
-            
+         try (ObjectOutputStream mesinPembeku = new ObjectOutputStream(new FileOutputStream(fileData))) {
             mesinPembeku.writeObject(this.daftarProduk);
             mesinPembeku.writeObject(this.dataSupplier);
-            
-            mesinPembeku.close();
-            System.out.println("[SYSTEM LOG] Seluruh data produk dan supplier berhasil disimpan ke file data_apotek.dat");
-        } catch (Exception e) {
-            System.out.println("[SYSTEM ERROR] Gagal menyimpan data: " + e.getMessage());
         }
     }
     
+    /**
+     * Memuat produk dan supplier dari file .dat. Jika file belum ada, data dibiarkan kosong (sesi baru).
+     *
+     * @throws IOException            jika file gagal dibaca atau rusak
+     * @throws ClassNotFoundException jika kelas pada file tidak dikenali
+     */
     @SuppressWarnings("unchecked")
-    public void muatDataDariFile() {
-        try {
-            File cekFile = new File("data_apotek.dat");
-            if (!cekFile.exists()) {
-                System.out.println("[SYSTEM LOG] File data_apotek.dat belum ditemukan (memulai sesi baru).");
-                return;
-            }
-            
-            FileInputStream fileMasuk = new FileInputStream(cekFile);
-            ObjectInputStream mesinPembangkit = new ObjectInputStream(fileMasuk);
-            
+    public void muatDataDariFile() throws IOException, ClassNotFoundException {
+        File cekFile = new File(fileData);
+        if (!cekFile.exists()) {
+            return;
+        }
+        try (ObjectInputStream mesinPembangkit = new ObjectInputStream(new FileInputStream(cekFile))) {
             this.daftarProduk = (ArrayList<ProdukFarmasi>) mesinPembangkit.readObject();
             this.dataSupplier = (HashMap<String, Supplier>) mesinPembangkit.readObject();
-            
-            ProdukFarmasi.totalProdukDitambahkan = this.daftarProduk.size();
-            
-            mesinPembangkit.close();
-            System.out.println("[SYSTEM LOG] Data Produk (" + daftarProduk.size() + ") & supplier (" + dataSupplier.size() + ") berhasil dimuat ulang dari data_apotek.dat");
-        } catch (Exception e) {
-            System.out.println("[SYSTEM ERROR] Gagal memuat data: " + e.getMessage());
         }
     }
     
     public void bacaLogRestock() {
         System.out.println("\n--- Riwayat Log Restock Apotek ---");
         try {
-            File fileLog = new File("log_restock.txt");
-            if (!fileLog.exists()) {
-                System.out.println("Belum ada log aktivitas restock apotek.");
-                return;
-            }
-            
-            Scanner mesinBaca = new Scanner(fileLog);
-            while (mesinBaca.hasNextLine()) {
-                System.out.println(mesinBaca.nextLine());
-            }
-            mesinBaca.close();
-        } catch (FileNotFoundException e) {
+            System.out.print(getLogRestockTeks());
+        } catch (IOException e) {
             System.out.println("Gagal membuka file log: " + e.getMessage());
         }
     }
     
+    /**
+     * Mengubah nama apotek.
+     *
+     * @param namaApotek nama baru, minimal {@value #PANJANG_MINIMAL_NAMA_APOTEK} karakter
+     * @throws IllegalArgumentException jika nama kosong atau terlalu pendek
+     */
     public void setNamaApotek(String namaApotek) {
-        this.namaApotek = namaApotek;
+        if (namaApotek == null || namaApotek.trim().length() < PANJANG_MINIMAL_NAMA_APOTEK) {
+            throw new IllegalArgumentException("Nama apotek minimal " + PANJANG_MINIMAL_NAMA_APOTEK + " karakter.");
+        }
+        this.namaApotek = namaApotek.trim();
     }
     
     public boolean isIdProdukTerdaftar(String idProduk) {
@@ -250,24 +266,43 @@ public class Apotek {
         return dataSupplier.containsKey(idSupplier);
     }
     
-    public ArrayList<ProdukFarmasi> getDaftarProduk() {
-        return this.daftarProduk;
-    }
+    /**
+     * @return daftar produk sebagai list read-only
+     */
     
-    public ArrayList<Supplier> getDaftarSupplier() {
+    public List<ProdukFarmasi> getDaftarProduk() {
+        return Collections.unmodifiableList(this.daftarProduk);
+    }
+   
+    /**
+     * @return daftar supplier terurut berdasarkan ID, sebagai list read-only
+     */
+    public List<Supplier> getDaftarSupplier() {
         ArrayList<Supplier> hasil = new ArrayList<>(dataSupplier.values());
         hasil.sort(Comparator.comparing(Supplier::getIdSupplier));
-        return hasil;
+        return Collections.unmodifiableList(hasil);
     }
     
+    /**
+     * Menghapus produk berdasarkan indeks.
+     *
+     * @param index indeks produk pada daftar
+     * @throws IndexOutOfBoundsException jika indeks tidak valid
+     */
     public void hapusProduk(int index) {
         if (index < 0 || index >= daftarProduk.size()) {
             throw new IndexOutOfBoundsException("Indeks produk tidak valid.");
         }
         daftarProduk.remove(index);
-        ProdukFarmasi.totalProdukDitambahkan = daftarProduk.size();
     }
     
+    /**
+     * Mencari produk berdasarkan nama (tidak peka huruf besar/kecil).
+     *
+     * @param namaProduk nama produk yang dicari
+     * @return produk yang ditemukan
+     * @throws ProdukTidakDitemukanException jika tidak ada produk dengan nama tersebut
+     */
     public ProdukFarmasi cariProdukObjek(String namaProduk) throws ProdukTidakDitemukanException {
         for (ProdukFarmasi p : daftarProduk) {
             if (p.getNamaProduk().equalsIgnoreCase(namaProduk.trim())) {
@@ -275,5 +310,19 @@ public class Apotek {
             }
         }
         throw new ProdukTidakDitemukanException("Produk dengan nama '" + namaProduk.trim() + "' tidak terdaftar di sistem.");
+    }
+    
+    /**
+     * Memproses restock produk dari supplier dan mencatatnya ke file log.
+     *
+     * @param supplier    supplier pengirim
+     * @param produk      produk yang di-restock
+     * @param jumlahMasuk jumlah barang masuk, harus lebih dari 0
+     * @return teks nota restock
+     * @throws IllegalArgumentException jika jumlah tidak valid
+     * @throws IOException              jika log gagal ditulis (stok sudah terlanjur diperbarui)
+     */
+    public String prosesRestock(Supplier supplier, ProdukFarmasi produk, int jumlahMasuk) throws IOException {
+        return ProsesRestock.eksekusiRestock(supplier, produk, jumlahMasuk, fileLog);
     }
 }

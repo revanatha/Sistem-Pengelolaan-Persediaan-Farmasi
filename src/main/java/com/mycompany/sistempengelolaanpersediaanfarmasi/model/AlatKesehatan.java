@@ -5,14 +5,25 @@
 package com.mycompany.sistempengelolaanpersediaanfarmasi.model;
 
 /**
+ * Produk farmasi berjenis alat kesehatan (dapat diretur ke distributor).
  *
  * @author Talitha Reva Nabila
  */
-
 public class AlatKesehatan extends ProdukFarmasi implements DapatDiretur {
     private static final long serialVersionUID = 1L;
     private String kategoriAlat;
     
+    /**
+     * Membuat alat kesehatan baru.
+     *
+     * @param idProduk     ID produk (lihat {@link ProdukFarmasi})
+     * @param namaProduk   nama produk
+     * @param harga        harga, harus lebih dari 0
+     * @param stok         stok awal, tidak boleh negatif
+     * @param expired      tanggal kedaluwarsa format yyyy-MM-dd
+     * @param kategoriAlat kategori alat, wajib diisi
+     * @throws IllegalArgumentException jika ada data yang melanggar aturan validasi
+     */
     public AlatKesehatan (String idProduk, String namaProduk, double harga, int stok, 
                           String expired, String kategoriAlat) {
         super(idProduk, namaProduk, harga, stok, expired);
@@ -47,6 +58,6 @@ public class AlatKesehatan extends ProdukFarmasi implements DapatDiretur {
     
     @Override
     public void prosedurReturSupplier() {
-        System.out.println("[Retur] Kembalikan alat kesesehatan yang cacat produksi atau segel rusak beserta garansinya ke distributor utama.");
+        System.out.println("[Retur] Kembalikan alat kesehatan yang cacat produksi atau segel rusak beserta garansinya ke distributor utama.");
     }
 }
